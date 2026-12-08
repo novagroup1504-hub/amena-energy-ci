@@ -5,6 +5,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StationController;
 use App\Http\Controllers\TransportController;
 use App\Http\Controllers\UserController;
@@ -57,6 +58,14 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
     Route::middleware(['role:admin'])->group(function () {
         Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
+    });
+
+    // Reports — comptable + admin + gestionnaire
+    Route::middleware(['role:admin|gestionnaire|comptable'])->group(function () {
+        Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
+        Route::get('/reports/export/pdf', [ReportController::class, 'exportPdf'])->name('reports.export-pdf');
+        Route::get('/reports/export/csv/transports', [ReportController::class, 'exportCsv'])->name('reports.export-csv');
+        Route::get('/reports/export/csv/financier', [ReportController::class, 'exportFinancialCsv'])->name('reports.export-financial-csv');
     });
 
     // Users — admin only
