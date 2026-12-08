@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\StationController;
@@ -32,7 +33,7 @@ Route::middleware(['auth'])->group(function () {
         Route::patch('transports/{transport}/cancel', [TransportController::class, 'cancel'])->name('transports.cancel');
     });
 
-    // Expenses — admin + gestionnaire + comptable (view)
+    // Expenses — comptable peut voir, gestionnaire+admin peut modifier
     Route::middleware(['role:admin|gestionnaire|comptable'])->group(function () {
         Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
     });
@@ -47,6 +48,15 @@ Route::middleware(['auth'])->group(function () {
     // Expense categories — admin only
     Route::middleware(['role:admin'])->group(function () {
         Route::resource('expense-categories', ExpenseCategoryController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
+    });
+
+    // Documents — tous les rôles peuvent voir et téléverser
+    Route::get('/documents', [DocumentController::class, 'index'])->name('documents.index');
+    Route::get('/documents/create', [DocumentController::class, 'create'])->name('documents.create');
+    Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
+    Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
+    Route::middleware(['role:admin'])->group(function () {
+        Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     });
 
     // Users — admin only
