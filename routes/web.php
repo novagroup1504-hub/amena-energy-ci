@@ -7,6 +7,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\ExpenseCategoryController;
 use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\CiterneController;
 use App\Http\Controllers\StationController;
 use App\Http\Controllers\TransportController;
 use App\Http\Controllers\SettingsController;
@@ -22,6 +23,12 @@ Route::post('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::middleware(['auth'])->group(function () {
     Route::get('/', fn () => redirect()->route('dashboard'));
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Citernes — admin only (gestion) + tous peuvent voir pour sélection
+    Route::middleware(['role:admin'])->group(function () {
+        Route::resource('citernes', CiterneController::class)->except(['show']);
+        Route::patch('citernes/{id}/restore', [CiterneController::class, 'restore'])->name('citernes.restore');
+    });
 
     // Stations — admin + gestionnaire
     Route::middleware(['role:admin|gestionnaire'])->group(function () {

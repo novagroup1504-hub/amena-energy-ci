@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreTransportRequest;
+use App\Models\Citerne;
 use App\Models\Station;
 use App\Models\Transport;
 use App\Services\FinancialCalculator;
@@ -25,7 +26,8 @@ class TransportController extends Controller
     public function create()
     {
         $stations = Station::active()->orderBy('name')->get();
-        return view('transports.create', compact('stations'));
+        $citernes = Citerne::active()->orderBy('nom')->get();
+        return view('transports.create', compact('stations', 'citernes'));
     }
 
     public function store(StoreTransportRequest $request)
@@ -42,6 +44,7 @@ class TransportController extends Controller
             }
 
             $transport = Transport::create([
+                'citerne_id'   => $data['citerne_id'] ?? null,
                 'date'         => $data['date'],
                 'reference'    => $data['reference'] ?? null,
                 'notes'        => $data['notes'] ?? null,
@@ -75,9 +78,9 @@ class TransportController extends Controller
 
     public function edit(Transport $transport)
     {
-        // Validation par middleware CheckEditWindow selon le rôle
         $stations = Station::active()->orderBy('name')->get();
-        return view('transports.edit', compact('transport', 'stations'));
+        $citernes = Citerne::active()->orderBy('nom')->get();
+        return view('transports.edit', compact('transport', 'stations', 'citernes'));
     }
 
     public function update(StoreTransportRequest $request, Transport $transport)

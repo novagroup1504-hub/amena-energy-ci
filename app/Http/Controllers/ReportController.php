@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Exports\FinancialReportExport;
 use App\Exports\TransportsExport;
+use App\Models\Citerne;
 use App\Models\Expense;
 use App\Models\Transport;
 use App\Services\FinancialCalculator;
@@ -17,36 +18,66 @@ class ReportController extends Controller
 
     public function index(Request $request)
     {
-        $from = $request->get('from', Carbon::now()->startOfMonth()->toDateString());
-        $to   = $request->get('to', Carbon::now()->toDateString());
+        $from       = $request->get('from', Carbon::now()->startOfMonth()->toDateString());
+        $to         = $request->get('to', Carbon::now()->toDateString());
+        $citerneId  = $request->get('citerne_id');
 
-        $totalTransports = (int) Transport::validated()->forPeriod($from, $to)->sum('total_amount');
-        $fraisDeRoute    = (int) Expense::whereHas('category', fn($q) => $q->where('type', 'route'))->forPeriod($from, $to)->sum('amount');
-        $gasoil          = (int) Expense::whereHas('category', fn($q) => $q->where('type', 'gasoil'))->forPeriod($from, $to)->sum('amount');
-        $depensesSupp    = (int) Expense::whereHas('category', fn($q) => $q->where('type', 'supplementaire'))->forPeriod($from, $to)->sum('amount');
+        $citernes   = Citerne::orderBy('nom')->get();
+        $citerne    = $citerneId ? Citerne::find($citerneId) : null;
+
+        $query = Transport::validated()->forPeriod($from, $to);
+        if ($citerneId) {
+            $query->where('citerne_id', $citerneId);
+        }
+
+        $totalTransports = (int) (clone $query)->sum('total_amount');
+
+        $expenseQuery = Expense::forPeriod($from, $to);
+        if ($citerneId) {
+            $expenseQuery->whereHas('transport', fn($q) => $q->where('citerne_id', $citerneId));
+        }
+
+        $fraisDeRoute = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'route'))->sum('amount');
+        $gasoil       = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'gasoil'))->sum('amount');
+        $depensesSupp = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'supplementaire'))->sum('amount');
 
         $resume = $this->calculator->resume($totalTransports, $fraisDeRoute, $gasoil, $depensesSupp);
 
-        return view('reports.index', compact('resume', 'from', 'to'));
+        return view('reports.index', compact('resume', 'from', 'to', 'citernes', 'citerne', 'citerneId'));
     }
 
     public function exportPdf(Request $request)
     {
-        $from = $request->get('from', Carbon::now()->startOfMonth()->toDateString());
-        $to   = $request->get('to', Carbon::now()->toDateString());
+        $from      = $request->get('from', Carbon::now()->startOfMonth()->toDateString());
+        $to        = $request->get('to', Carbon::now()->toDateString());
+        $citerneId = $request->get('citerne_id');
+        $citerne   = $citerneId ? Citerne::find($citerneId) : null;
 
-        $totalTransports = (int) Transport::validated()->forPeriod($from, $to)->sum('total_amount');
-        $fraisDeRoute    = (int) Expense::whereHas('category', fn($q) => $q->where('type', 'route'))->forPeriod($from, $to)->sum('amount');
-        $gasoil          = (int) Expense::whereHas('category', fn($q) => $q->where('type', 'gasoil'))->forPeriod($from, $to)->sum('amount');
-        $depensesSupp    = (int) Expense::whereHas('category', fn($q) => $q->where('type', 'supplementaire'))->forPeriod($from, $to)->sum('amount');
+        $transportQuery = Transport::with(['allocations.station', 'citerne'])->forPeriod($from, $to)->orderBy('date');
+        if ($citerneId) {
+            $transportQuery->where('citerne_id', $citerneId);
+        }
+        $transports = $transportQuery->get();
 
-        $resume     = $this->calculator->resume($totalTransports, $fraisDeRoute, $gasoil, $depensesSupp);
-        $transports = Transport::with(['allocations.station'])->forPeriod($from, $to)->orderBy('date')->get();
+        $expenseQuery = Expense::forPeriod($from, $to);
+        if ($citerneId) {
+            $expenseQuery->whereHas('transport', fn($q) => $q->where('citerne_id', $citerneId));
+        }
 
-        $pdf = Pdf::loadView('exports.financial-report-pdf', compact('resume', 'transports', 'from', 'to'))
+        $totalTransports = (int) Transport::validated()->forPeriod($from, $to)
+            ->when($citerneId, fn($q) => $q->where('citerne_id', $citerneId))
+            ->sum('total_amount');
+        $fraisDeRoute    = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'route'))->sum('amount');
+        $gasoil          = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'gasoil'))->sum('amount');
+        $depensesSupp    = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'supplementaire'))->sum('amount');
+
+        $resume = $this->calculator->resume($totalTransports, $fraisDeRoute, $gasoil, $depensesSupp);
+
+        $pdf = Pdf::loadView('exports.financial-report-pdf', compact('resume', 'transports', 'from', 'to', 'citerne'))
             ->setPaper('a4', 'portrait');
 
-        $filename = 'rapport-' . $from . '-' . $to . '.pdf';
+        $citerneSlug = $citerne ? '-' . str($citerne->nom)->slug() : '';
+        $filename    = 'rapport' . $citerneSlug . '-' . $from . '-' . $to . '.pdf';
 
         return $pdf->download($filename);
     }

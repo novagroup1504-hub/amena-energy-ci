@@ -14,6 +14,7 @@ class StoreTransportRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'citerne_id'                  => ['required', 'exists:citernes,id'],
             'date'                        => ['required', 'date', 'before_or_equal:today'],
             'reference'                   => ['nullable', 'string', 'max:50', 'unique:transports,reference'],
             'notes'                       => ['nullable', 'string', 'max:1000'],
@@ -27,6 +28,8 @@ class StoreTransportRequest extends FormRequest
     public function messages(): array
     {
         return [
+            'citerne_id.required'                    => 'Veuillez sélectionner une citerne.',
+            'citerne_id.exists'                      => 'La citerne sélectionnée n\'existe pas.',
             'date.before_or_equal'                   => 'La date ne peut pas être dans le futur.',
             'allocations.required'                   => 'Au moins une allocation de station est requise.',
             'allocations.*.station_id.required'      => 'Chaque allocation doit avoir une station.',

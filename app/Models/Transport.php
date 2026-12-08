@@ -11,7 +11,7 @@ class Transport extends Model
     use HasFactory, SoftDeletes;
 
     protected $fillable = [
-        'date', 'reference', 'notes', 'total_amount',
+        'citerne_id', 'date', 'reference', 'notes', 'total_amount',
         'status', 'created_by', 'validated_by', 'validated_at',
     ];
 
@@ -20,6 +20,11 @@ class Transport extends Model
         'validated_at' => 'datetime',
         'total_amount' => 'integer',
     ];
+
+    public function citerne()
+    {
+        return $this->belongsTo(Citerne::class);
+    }
 
     public function allocations()
     {

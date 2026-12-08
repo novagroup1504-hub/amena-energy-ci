@@ -17,6 +17,24 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js" defer></script>
+    <!-- NProgress — barre de chargement mobile -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <style>
+        #nprogress .bar { background: #c9a84c !important; height: 3px !important; }
+        #nprogress .peg  { box-shadow: 0 0 10px #c9a84c, 0 0 5px #c9a84c !important; }
+        #nprogress .spinner-icon {
+            border-top-color: #c9a84c !important;
+            border-left-color: #c9a84c !important;
+        }
+        /* Feedback tactile immédiat sur tous les boutons */
+        button:active, a.btn-primary:active, a.btn-gold:active,
+        a.btn-secondary:active, a.btn-danger:active, .sidebar-link:active {
+            transform: scale(0.96) !important;
+            opacity: 0.85 !important;
+            transition: transform 0.08s, opacity 0.08s !important;
+        }
+    </style>
     @stack('head')
     <style>
         :root {
@@ -196,6 +214,7 @@
             @php
                 $navItems = [
                     ['route' => 'dashboard',               'icon' => 'grid',       'label' => 'Tableau de bord'],
+                    ['route' => 'citernes.index',           'icon' => 'truck',      'label' => 'Citernes',           'roles' => ['admin']],
                     ['route' => 'transports.index',         'icon' => 'truck',      'label' => 'Transports',         'roles' => ['admin','gestionnaire']],
                     ['route' => 'stations.index',           'icon' => 'map-pin',    'label' => 'Stations',           'roles' => ['admin','gestionnaire']],
                     ['route' => 'expenses.index',           'icon' => 'credit-card','label' => 'Dépenses',           'roles' => ['admin','gestionnaire','comptable']],
@@ -365,6 +384,31 @@
                 });
             });
         });
+
+        // ── Barre de chargement NProgress ──────────────────────────────
+        NProgress.configure({ showSpinner: true, speed: 300, minimum: 0.15 });
+
+        // Démarre sur chaque clic de lien (sauf ancres, nouveaux onglets, confirm)
+        document.addEventListener('click', function(e) {
+            var el = e.target.closest('a');
+            if (!el) return;
+            if (el.target === '_blank') return;
+            if (el.href && el.href.startsWith('mailto:')) return;
+            if (el.href && el.href.startsWith('javascript:')) return;
+            var href = el.getAttribute('href');
+            if (!href || href === '#' || href.startsWith('#')) return;
+            if (el.dataset.confirmHref) return; // géré par SweetAlert
+            NProgress.start();
+        });
+
+        // Démarre sur submit de formulaire (sauf ceux avec data-confirm)
+        document.addEventListener('submit', function(e) {
+            if (e.target.dataset.confirm) return;
+            NProgress.start();
+        });
+
+        // Arrête quand la page est chargée
+        window.addEventListener('pageshow', function() { NProgress.done(); });
 
         // Service Worker
         if ('serviceWorker' in navigator) {

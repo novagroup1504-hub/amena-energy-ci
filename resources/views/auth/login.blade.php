@@ -10,6 +10,12 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.css">
+    <script src="https://cdn.jsdelivr.net/npm/nprogress@0.2.0/nprogress.min.js"></script>
+    <style>
+        #nprogress .bar { background: #c9a84c !important; height: 3px !important; }
+        #nprogress .peg { box-shadow: 0 0 10px #c9a84c, 0 0 5px #c9a84c !important; }
+    </style>
     <style>
         @keyframes fadeInUp {
             from { opacity:0; transform:translateY(24px); }
@@ -111,7 +117,8 @@
         @endif
 
         {{-- Formulaire --}}
-        <form method="POST" action="{{ route('login') }}" class="space-y-4">
+        <form method="POST" action="{{ route('login') }}" class="space-y-4"
+              x-data="{ loading: false }" @submit="loading = true">
             @csrf
 
             <div>
@@ -121,11 +128,26 @@
                        class="input-field @error('email') border-red-400 @enderror">
             </div>
 
-            <div>
+            <div x-data="{ show: false }">
                 <label class="block text-sm font-semibold text-gray-700 mb-1.5">Mot de passe</label>
-                <input type="password" name="password" required
-                       placeholder="••••••••"
-                       class="input-field @error('password') border-red-400 @enderror">
+                <div class="relative">
+                    <input :type="show ? 'text' : 'password'" name="password" required
+                           placeholder="••••••••"
+                           class="input-field pr-11 @error('password') border-red-400 @enderror">
+                    <button type="button" @click="show = !show"
+                            class="absolute inset-y-0 right-0 flex items-center px-3 text-gray-400 hover:text-gray-700 transition-colors">
+                        <svg x-show="!show" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.477 0 8.268 2.943 9.542 7-1.274 4.057-5.065 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>
+                        </svg>
+                        <svg x-show="show" xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                  d="M13.875 18.825A10.05 10.05 0 0112 19c-4.477 0-8.268-2.943-9.542-7a9.956 9.956 0 012.223-3.592M6.3 6.3A9.956 9.956 0 0112 5c4.477 0 8.268 2.943 9.542 7a9.956 9.956 0 01-1.763 3.235M3 3l18 18"/>
+                        </svg>
+                    </button>
+                </div>
             </div>
 
             <div class="flex items-center justify-between pt-1">
@@ -135,8 +157,15 @@
                 </label>
             </div>
 
-            <button type="submit" class="btn-login mt-2">
-                Se connecter
+            <button type="submit" class="btn-login mt-2" :disabled="loading">
+                <span x-show="!loading">Se connecter</span>
+                <span x-show="loading" class="flex items-center justify-center gap-2">
+                    <svg class="animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                        <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path>
+                    </svg>
+                    Connexion en cours…
+                </span>
             </button>
         </form>
 
@@ -144,5 +173,9 @@
             Amena Energy CI &copy; {{ date('Y') }} — Accès réservé
         </p>
     </div>
+    <script>
+        NProgress.configure({ showSpinner: false, speed: 300 });
+        window.addEventListener('pageshow', function() { NProgress.done(); });
+    </script>
 </body>
 </html>
