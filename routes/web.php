@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\StationController;
+use App\Http\Controllers\TransportController;
 use App\Http\Controllers\UserController;
 use Illuminate\Support\Facades\Route;
 
@@ -24,12 +25,9 @@ Route::middleware(['auth'])->group(function () {
 
     // Transports — admin + gestionnaire
     Route::middleware(['role:admin|gestionnaire'])->group(function () {
-        Route::get('/transports', function () {
-            return view('transports.index');
-        })->name('transports.index');
-        Route::post('/transports', function () {
-            return response()->json(['message' => 'ok']);
-        })->name('transports.store');
+        Route::resource('transports', TransportController::class)->except(['destroy']);
+        Route::patch('transports/{transport}/validate', [TransportController::class, 'validate'])->name('transports.validate');
+        Route::patch('transports/{transport}/cancel', [TransportController::class, 'cancel'])->name('transports.cancel');
     });
 
     // Users — admin only
