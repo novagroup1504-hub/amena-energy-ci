@@ -55,7 +55,26 @@
                                 <td class="px-5 py-3 text-sm font-medium text-right text-gray-900">{{ formatFcfa($expense->amount) }}</td>
                                 <td class="px-5 py-3 text-right">
                                     @can('expense.edit')
-                                        <x-btn href="{{ route('expenses.edit', $expense) }}" variant="ghost" size="xs" icon="edit">Modifier</x-btn>
+                                        <div class="inline-flex items-center justify-end gap-1">
+                                            <x-btn href="{{ route('expenses.edit', $expense) }}" variant="ghost" size="xs" icon="edit"
+                                                data-confirm="Modifier cette dépense du {{ formatDate($expense->date) }} ({{ formatFcfa($expense->amount) }}) ?"
+                                                data-confirm-href="true"
+                                                data-confirm-title="Modifier la dépense"
+                                                data-confirm-icon="question"
+                                                data-confirm-btn="Oui, modifier">
+                                                Modifier
+                                            </x-btn>
+                                            <form method="POST" action="{{ route('expenses.destroy', $expense) }}" class="inline"
+                                                data-confirm="Supprimer la dépense « {{ $expense->category->name ?? 'Dépense' }} » de {{ formatFcfa($expense->amount) }} ?"
+                                                data-confirm-title="Supprimer la dépense"
+                                                data-confirm-btn="Oui, supprimer"
+                                                data-confirm-color="#dc2626">
+                                                @csrf @method('DELETE')
+                                                <x-btn type="submit" variant="ghost" size="xs" icon="trash" class="text-red-600 hover:bg-red-50">
+                                                    Supprimer
+                                                </x-btn>
+                                            </form>
+                                        </div>
                                     @endcan
                                 </td>
                             </tr>

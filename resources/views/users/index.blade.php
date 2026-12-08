@@ -56,7 +56,12 @@
                             <td class="px-4 py-3 text-right">
                                 <div class="flex items-center justify-end gap-2">
                                     <a href="{{ route('users.edit', $user) }}"
-                                       class="text-sm text-blue-600 hover:text-blue-800 font-medium">
+                                       class="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                                       data-confirm="Modifier l'utilisateur « {{ $user->name }} » ?"
+                                       data-confirm-href="true"
+                                       data-confirm-title="Modifier l'utilisateur"
+                                       data-confirm-icon="question"
+                                       data-confirm-btn="Oui, modifier">
                                         Modifier
                                     </a>
                                     @if ($user->id !== auth()->id())

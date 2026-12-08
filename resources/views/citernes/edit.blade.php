@@ -15,7 +15,11 @@
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 p-6">
-        <form method="POST" action="{{ route('citernes.update', $citerne) }}" class="space-y-5">
+        <form method="POST" action="{{ route('citernes.update', $citerne) }}" class="space-y-5"
+              data-confirm="Enregistrer les modifications de la citerne « {{ $citerne->nom }} » ?"
+              data-confirm-title="Confirmer la modification"
+              data-confirm-icon="question"
+              data-confirm-btn="Enregistrer">
             @csrf @method('PUT')
 
             <div>

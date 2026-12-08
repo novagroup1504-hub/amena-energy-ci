@@ -55,21 +55,30 @@
                                 </td>
                                 <td class="px-5 py-3 text-right">
                                     @if ($station->trashed())
-                                        <form method="POST" action="{{ route('stations.restore', $station->id) }}" class="inline">
+                                        <form method="POST" action="{{ route('stations.restore', $station->id) }}" class="inline"
+                                            data-confirm="Restaurer la station « {{ $station->name }} » ?"
+                                            data-confirm-title="Restaurer la station"
+                                            data-confirm-icon="question"
+                                            data-confirm-btn="Oui, restaurer">
                                             @csrf @method('PATCH')
                                             <x-btn variant="ghost" size="xs" type="submit">Restaurer</x-btn>
                                         </form>
                                     @else
-                                        <x-btn href="{{ route('stations.edit', $station) }}" variant="ghost" size="xs" icon="edit">
+                                        <x-btn href="{{ route('stations.edit', $station) }}" variant="ghost" size="xs" icon="edit"
+                                            data-confirm="Modifier la station « {{ $station->name }} » ?"
+                                            data-confirm-href="true"
+                                            data-confirm-title="Modifier la station"
+                                            data-confirm-icon="question"
+                                            data-confirm-btn="Oui, modifier">
                                             Modifier
                                         </x-btn>
                                         <form method="POST" action="{{ route('stations.destroy', $station) }}" class="inline"
-                                            data-confirm="Archiver la station « {{ $station->name }} » ?"
+                                            data-confirm="Archiver / supprimer la station « {{ $station->name }} » ?"
                                             data-confirm-title="Archiver la station"
                                             data-confirm-btn="Oui, archiver"
-                                            data-confirm-color="#1e3a5f">
+                                            data-confirm-color="#dc2626">
                                             @csrf @method('DELETE')
-                                            <x-btn variant="ghost" size="xs" icon="trash" type="submit">Archiver</x-btn>
+                                            <x-btn variant="ghost" size="xs" icon="trash" type="submit" class="text-red-600 hover:bg-red-50">Supprimer</x-btn>
                                         </form>
                                     @endif
                                 </td>

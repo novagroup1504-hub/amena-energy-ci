@@ -11,7 +11,11 @@
 @section('content')
 <div class="max-w-lg">
     <x-card title="Modifier l'utilisateur">
-        <form method="POST" action="{{ route('users.update', $user) }}" class="space-y-5">
+        <form method="POST" action="{{ route('users.update', $user) }}" class="space-y-5"
+              data-confirm="Enregistrer les modifications de l'utilisateur « {{ $user->name }} » ?"
+              data-confirm-title="Confirmer la modification"
+              data-confirm-icon="question"
+              data-confirm-btn="Enregistrer">
             @csrf
             @method('PUT')
 

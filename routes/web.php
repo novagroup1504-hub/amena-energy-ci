@@ -47,6 +47,9 @@ Route::middleware(['auth'])->group(function () {
             ->name('transports.update');
         Route::patch('transports/{transport}/validate', [TransportController::class, 'validate'])->name('transports.validate');
         Route::patch('transports/{transport}/cancel', [TransportController::class, 'cancel'])->name('transports.cancel');
+        Route::delete('transports/{transport}', [TransportController::class, 'destroy'])
+            ->middleware('edit_window:transport')
+            ->name('transports.destroy');
     });
 
     // Expenses — comptable peut voir, gestionnaire+admin peut modifier
@@ -72,6 +75,8 @@ Route::middleware(['auth'])->group(function () {
     Route::post('/documents', [DocumentController::class, 'store'])->name('documents.store');
     Route::get('/documents/{document}/download', [DocumentController::class, 'download'])->name('documents.download');
     Route::middleware(['role:admin'])->group(function () {
+        Route::get('/documents/{document}/edit', [DocumentController::class, 'edit'])->name('documents.edit');
+        Route::put('/documents/{document}', [DocumentController::class, 'update'])->name('documents.update');
         Route::delete('/documents/{document}', [DocumentController::class, 'destroy'])->name('documents.destroy');
     });
 

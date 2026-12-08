@@ -3,6 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreTransportRequest extends FormRequest
 {
@@ -13,10 +14,14 @@ class StoreTransportRequest extends FormRequest
 
     public function rules(): array
     {
+        $transport = $this->route('transport');
+        $transportId = is_object($transport) ? $transport->id : $transport;
+        $isUpdate = $this->isMethod('PUT') || $this->isMethod('PATCH');
+
         return [
-            'citerne_id'                  => ['required', 'exists:citernes,id'],
+            'citerne_id'                  => [$isUpdate ? 'nullable' : 'required', 'exists:citernes,id'],
             'date'                        => ['required', 'date', 'before_or_equal:today'],
-            'reference'                   => ['nullable', 'string', 'max:50', 'unique:transports,reference'],
+            'reference'                   => ['nullable', 'string', 'max:50', Rule::unique('transports', 'reference')->ignore($transportId)],
             'notes'                       => ['nullable', 'string', 'max:1000'],
             'allocations'                 => ['required', 'array', 'min:1'],
             'allocations.*.station_id'    => ['required', 'exists:stations,id'],

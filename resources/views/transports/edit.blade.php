@@ -42,11 +42,29 @@
         }"
         @input="recalculate"
     >
-        <form method="POST" action="{{ route('transports.update', $transport) }}" class="space-y-6">
+        <form method="POST" action="{{ route('transports.update', $transport) }}" class="space-y-6"
+            data-confirm="Enregistrer les modifications de ce transport ?"
+            data-confirm-title="Confirmer la modification"
+            data-confirm-icon="question"
+            data-confirm-btn="Enregistrer">
             @csrf @method('PUT')
 
             <x-card title="Informations générales">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="citerne_id" class="block text-sm font-medium text-gray-700">Citerne</label>
+                        <select id="citerne_id" name="citerne_id"
+                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent sm:text-sm
+                                @error('citerne_id') border-red-500 @enderror">
+                            <option value="">— Sélectionner une citerne —</option>
+                            @foreach($citernes as $c)
+                                <option value="{{ $c->id }}" {{ old('citerne_id', $transport->citerne_id) == $c->id ? 'selected' : '' }}>
+                                    {{ $c->nom }}{{ $c->immatriculation ? ' ('.$c->immatriculation.')' : '' }}
+                                </option>
+                            @endforeach
+                        </select>
+                        @error('citerne_id')<p class="mt-1 text-xs text-red-600">{{ $message }}</p>@enderror
+                    </div>
                     <div>
                         <label for="date" class="block text-sm font-medium text-gray-700">Date <span class="text-red-500">*</span></label>
                         <input type="date" id="date" name="date" value="{{ old('date', $transport->date->format('Y-m-d')) }}" required

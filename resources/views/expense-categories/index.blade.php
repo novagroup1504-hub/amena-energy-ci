@@ -44,7 +44,26 @@
                                     <x-badge :color="$cat->active ? 'green' : 'gray'">{{ $cat->active ? 'Active' : 'Inactive' }}</x-badge>
                                 </td>
                                 <td class="px-5 py-3 text-right">
-                                    <x-btn href="{{ route('expense-categories.edit', $cat) }}" variant="ghost" size="xs" icon="edit">Modifier</x-btn>
+                                    <div class="inline-flex items-center justify-end gap-1">
+                                        <x-btn href="{{ route('expense-categories.edit', $cat) }}" variant="ghost" size="xs" icon="edit"
+                                            data-confirm="Modifier la catégorie « {{ $cat->name }} » ?"
+                                            data-confirm-href="true"
+                                            data-confirm-title="Modifier la catégorie"
+                                            data-confirm-icon="question"
+                                            data-confirm-btn="Oui, modifier">
+                                            Modifier
+                                        </x-btn>
+                                        <form method="POST" action="{{ route('expense-categories.destroy', $cat) }}" class="inline"
+                                            data-confirm="Supprimer la catégorie « {{ $cat->name }} » ?"
+                                            data-confirm-title="Supprimer la catégorie"
+                                            data-confirm-btn="Oui, supprimer"
+                                            data-confirm-color="#dc2626">
+                                            @csrf @method('DELETE')
+                                            <x-btn type="submit" variant="ghost" size="xs" icon="trash" class="text-red-600 hover:bg-red-50">
+                                                Supprimer
+                                            </x-btn>
+                                        </form>
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

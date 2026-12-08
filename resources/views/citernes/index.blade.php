@@ -9,14 +9,14 @@
             <h1 class="text-xl font-bold text-gray-900">Citernes</h1>
             <p class="text-sm text-gray-500 mt-0.5">Gérez vos camions-citernes</p>
         </div>
-        @can('manage-stations')
+        @role('admin')
         <a href="{{ route('citernes.create') }}" class="btn-primary">
             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
             </svg>
             Nouvelle citerne
         </a>
-        @endcan
+        @endrole
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
@@ -28,9 +28,9 @@
                     <th class="text-right px-4 py-3 font-semibold text-gray-600 hidden sm:table-cell">Capacité</th>
                     <th class="text-center px-4 py-3 font-semibold text-gray-600">Transports</th>
                     <th class="text-center px-4 py-3 font-semibold text-gray-600">Statut</th>
-                    @can('manage-stations')
-                    <th class="px-4 py-3"></th>
-                    @endcan
+                    @role('admin')
+                    <th class="px-4 py-3 text-right font-semibold text-gray-600">Actions</th>
+                    @endrole
                 </tr>
             </thead>
             <tbody class="divide-y divide-gray-50">
@@ -70,16 +70,25 @@
                             <span class="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-red-100 text-red-700">Inactive</span>
                         @endif
                     </td>
-                    @can('manage-stations')
+                    @role('admin')
                     <td class="px-4 py-3">
                         <div class="flex items-center justify-end gap-2">
                             @if($citerne->trashed())
-                                <form method="POST" action="{{ route('citernes.restore', $citerne->id) }}">
+                                <form method="POST" action="{{ route('citernes.restore', $citerne->id) }}"
+                                      data-confirm="Restaurer la citerne « {{ $citerne->nom }} » ?"
+                                      data-confirm-title="Restaurer la citerne"
+                                      data-confirm-icon="question"
+                                      data-confirm-btn="Oui, restaurer">
                                     @csrf @method('PATCH')
                                     <button type="submit" class="btn-secondary text-xs py-1 px-3">Restaurer</button>
                                 </form>
                             @else
-                                <a href="{{ route('citernes.edit', $citerne) }}" class="btn-secondary text-xs py-1 px-3">Modifier</a>
+                                <a href="{{ route('citernes.edit', $citerne) }}" class="btn-secondary text-xs py-1 px-3"
+                                   data-confirm="Modifier la citerne « {{ $citerne->nom }} » ?"
+                                   data-confirm-href="true"
+                                   data-confirm-title="Modifier la citerne"
+                                   data-confirm-icon="question"
+                                   data-confirm-btn="Oui, modifier">Modifier</a>
                                 <form method="POST" action="{{ route('citernes.destroy', $citerne) }}"
                                       data-confirm="Supprimer ou désactiver cette citerne ?"
                                       data-confirm-title="Citerne : {{ $citerne->nom }}"
@@ -91,7 +100,7 @@
                             @endif
                         </div>
                     </td>
-                    @endcan
+                    @endrole
                 </tr>
                 @empty
                 <tr>

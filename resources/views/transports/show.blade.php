@@ -9,19 +9,52 @@
 @endsection
 
 @section('header_actions')
-    @if ($transport->isDraft())
-        <form method="POST" action="{{ route('transports.validate', $transport) }}" class="inline"
-            data-confirm="Valider ce transport du {{ formatDate($transport->date) }} ? Cette action est définitive."
-            data-confirm-title="Valider le transport"
-            data-confirm-btn="Oui, valider"
-            data-confirm-icon="question">
-            @csrf @method('PATCH')
-            <x-btn type="submit" size="sm" icon="check">Valider</x-btn>
-        </form>
-        <x-btn href="{{ route('transports.edit', $transport) }}" variant="secondary" size="sm" icon="edit">
-            Modifier
-        </x-btn>
-    @endif
+    @php
+        $canEditTransport = auth()->user()->hasRole('admin') || ($transport->isDraft() && $transport->created_at >= now()->subHours(24));
+        $canDeleteTransport = auth()->user()->hasRole('admin') || $transport->created_at >= now()->subHours(24);
+    @endphp
+    <div class="flex flex-wrap items-center gap-2">
+        @if ($transport->isDraft())
+            <form method="POST" action="{{ route('transports.validate', $transport) }}" class="inline"
+                data-confirm="Valider ce transport du {{ formatDate($transport->date) }} ? Cette action est définitive."
+                data-confirm-title="Valider le transport"
+                data-confirm-btn="Oui, valider"
+                data-confirm-icon="question">
+                @csrf @method('PATCH')
+                <x-btn type="submit" size="sm" icon="check">Valider</x-btn>
+            </form>
+        @endif
+        @if ($canEditTransport)
+            <x-btn href="{{ route('transports.edit', $transport) }}" variant="secondary" size="sm" icon="edit"
+                data-confirm="Modifier ce transport du {{ formatDate($transport->date) }} ?"
+                data-confirm-href="true"
+                data-confirm-title="Modifier le transport"
+                data-confirm-icon="question"
+                data-confirm-btn="Oui, modifier">
+                Modifier
+            </x-btn>
+        @endif
+        @if (!$transport->isCancelled() && $canDeleteTransport)
+            <form method="POST" action="{{ route('transports.cancel', $transport) }}" class="inline"
+                data-confirm="Annuler ce transport du {{ formatDate($transport->date) }} ?"
+                data-confirm-title="Annuler le transport"
+                data-confirm-btn="Oui, annuler"
+                data-confirm-color="#d97706">
+                @csrf @method('PATCH')
+                <x-btn type="submit" variant="secondary" size="sm" icon="x">Annuler</x-btn>
+            </form>
+        @endif
+        @if ($canDeleteTransport)
+            <form method="POST" action="{{ route('transports.destroy', $transport) }}" class="inline"
+                data-confirm="Supprimer définitivement ce transport du {{ formatDate($transport->date) }} ?"
+                data-confirm-title="Supprimer le transport"
+                data-confirm-btn="Oui, supprimer"
+                data-confirm-color="#dc2626">
+                @csrf @method('DELETE')
+                <x-btn type="submit" variant="danger" size="sm" icon="trash">Supprimer</x-btn>
+            </form>
+        @endif
+    </div>
 @endsection
 
 @section('content')

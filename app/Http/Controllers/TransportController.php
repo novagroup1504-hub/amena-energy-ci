@@ -16,7 +16,7 @@ class TransportController extends Controller
 
     public function index(Request $request)
     {
-        $transports = Transport::with(['allocations.station', 'creator'])
+        $transports = Transport::with(['allocations.station', 'creator', 'citerne'])
             ->orderByDesc('date')
             ->paginate(25);
 
@@ -97,6 +97,7 @@ class TransportController extends Controller
             }
 
             $transport->update([
+                'citerne_id'   => $data['citerne_id'] ?? $transport->citerne_id,
                 'date'         => $data['date'],
                 'reference'    => $data['reference'] ?? null,
                 'notes'        => $data['notes'] ?? null,
@@ -140,5 +141,13 @@ class TransportController extends Controller
 
         return redirect()->route('transports.show', $transport)
             ->with('success', 'Transport annulé.');
+    }
+
+    public function destroy(Transport $transport)
+    {
+        $transport->delete();
+
+        return redirect()->route('transports.index')
+            ->with('success', 'Transport supprimé.');
     }
 }

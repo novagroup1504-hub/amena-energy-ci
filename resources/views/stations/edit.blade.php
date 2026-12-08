@@ -11,7 +11,11 @@
 @section('content')
     <div class="max-w-lg">
         <x-card title="Modifier la station">
-            <form method="POST" action="{{ route('stations.update', $station) }}" class="space-y-5">
+            <form method="POST" action="{{ route('stations.update', $station) }}" class="space-y-5"
+                data-confirm="Enregistrer les modifications de la station « {{ $station->name }} » ?"
+                data-confirm-title="Confirmer la modification"
+                data-confirm-icon="question"
+                data-confirm-btn="Enregistrer">
                 @csrf @method('PUT')
 
                 <div>

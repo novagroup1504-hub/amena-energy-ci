@@ -65,9 +65,37 @@
                                     </x-badge>
                                 </td>
                                 <td class="px-5 py-3 text-right">
-                                    <x-btn href="{{ route('transports.show', $transport) }}" variant="ghost" size="xs" icon="eye">
-                                        Voir
-                                    </x-btn>
+                                    <div class="inline-flex items-center justify-end gap-1">
+                                        <x-btn href="{{ route('transports.show', $transport) }}" variant="ghost" size="xs" icon="eye">
+                                            Voir
+                                        </x-btn>
+                                        @php
+                                            $canEditTransport = auth()->user()->hasRole('admin') || ($transport->isDraft() && $transport->created_at >= now()->subHours(24));
+                                            $canDeleteTransport = auth()->user()->hasRole('admin') || $transport->created_at >= now()->subHours(24);
+                                        @endphp
+                                        @if ($canEditTransport)
+                                            <x-btn href="{{ route('transports.edit', $transport) }}" variant="ghost" size="xs" icon="edit"
+                                                data-confirm="Modifier le transport du {{ formatDate($transport->date) }} ?"
+                                                data-confirm-href="true"
+                                                data-confirm-title="Modifier le transport"
+                                                data-confirm-icon="question"
+                                                data-confirm-btn="Oui, modifier">
+                                                Modifier
+                                            </x-btn>
+                                        @endif
+                                        @if ($canDeleteTransport)
+                                            <form method="POST" action="{{ route('transports.destroy', $transport) }}" class="inline"
+                                                data-confirm="Supprimer le transport du {{ formatDate($transport->date) }} ({{ formatFcfa($transport->total_amount) }}) ?"
+                                                data-confirm-title="Supprimer le transport"
+                                                data-confirm-btn="Oui, supprimer"
+                                                data-confirm-color="#dc2626">
+                                                @csrf @method('DELETE')
+                                                <x-btn type="submit" variant="ghost" size="xs" icon="trash" class="text-red-600 hover:bg-red-50">
+                                                    Supprimer
+                                                </x-btn>
+                                            </form>
+                                        @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

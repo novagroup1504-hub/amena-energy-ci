@@ -338,50 +338,56 @@
 
     {{-- SweetAlert2 — confirmations globales --}}
     <script>
-        // Confirm delete / danger actions
-        document.addEventListener('DOMContentLoaded', function () {
-
-            // Formulaires avec data-confirm
-            document.querySelectorAll('form[data-confirm]').forEach(function(form) {
-                form.addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    var msg   = form.dataset.confirm || 'Confirmer cette action ?';
-                    var title = form.dataset.confirmTitle || 'Confirmation';
-                    var icon  = form.dataset.confirmIcon || 'warning';
-                    Swal.fire({
-                        title: title,
-                        text: msg,
-                        icon: icon,
-                        showCancelButton: true,
-                        confirmButtonColor: form.dataset.confirmColor || '#1e3a5f',
-                        cancelButtonColor: '#6b7280',
-                        confirmButtonText: form.dataset.confirmBtn || 'Confirmer',
-                        cancelButtonText: 'Annuler',
-                        reverseButtons: true,
-                    }).then(function(result) {
-                        if (result.isConfirmed) form.submit();
-                    });
-                });
+        // Confirmations SweetAlert2 via délégation (formulaires + liens)
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (!form || !form.dataset || !form.dataset.confirm) return;
+            if (form.dataset.confirmed === '1') {
+                NProgress.start();
+                return;
+            }
+            e.preventDefault();
+            var msg   = form.dataset.confirm || 'Confirmer cette action ?';
+            var title = form.dataset.confirmTitle || 'Confirmation';
+            var icon  = form.dataset.confirmIcon || 'warning';
+            Swal.fire({
+                title: title,
+                text: msg,
+                icon: icon,
+                showCancelButton: true,
+                confirmButtonColor: form.dataset.confirmColor || '#1e3a5f',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: form.dataset.confirmBtn || 'Confirmer',
+                cancelButtonText: 'Annuler',
+                reverseButtons: true,
+            }).then(function(result) {
+                if (result.isConfirmed) {
+                    form.dataset.confirmed = '1';
+                    NProgress.start();
+                    form.submit();
+                }
             });
+        });
 
-            // Boutons avec data-confirm-href (liens)
-            document.querySelectorAll('[data-confirm-href]').forEach(function(el) {
-                el.addEventListener('click', function(e) {
-                    e.preventDefault();
-                    Swal.fire({
-                        title: el.dataset.confirmTitle || 'Confirmation',
-                        text: el.dataset.confirm || 'Confirmer ?',
-                        icon: el.dataset.confirmIcon || 'warning',
-                        showCancelButton: true,
-                        confirmButtonColor: '#1e3a5f',
-                        cancelButtonColor: '#6b7280',
-                        confirmButtonText: el.dataset.confirmBtn || 'Confirmer',
-                        cancelButtonText: 'Annuler',
-                        reverseButtons: true,
-                    }).then(function(r) {
-                        if (r.isConfirmed) window.location.href = el.href;
-                    });
-                });
+        document.addEventListener('click', function (e) {
+            var el = e.target.closest('[data-confirm-href]');
+            if (!el) return;
+            e.preventDefault();
+            Swal.fire({
+                title: el.dataset.confirmTitle || 'Confirmation',
+                text: el.dataset.confirm || 'Confirmer cette action ?',
+                icon: el.dataset.confirmIcon || 'question',
+                showCancelButton: true,
+                confirmButtonColor: el.dataset.confirmColor || '#1e3a5f',
+                cancelButtonColor: '#6b7280',
+                confirmButtonText: el.dataset.confirmBtn || 'Confirmer',
+                cancelButtonText: 'Annuler',
+                reverseButtons: true,
+            }).then(function(r) {
+                if (r.isConfirmed) {
+                    NProgress.start();
+                    window.location.href = el.href;
+                }
             });
         });
 
@@ -403,7 +409,7 @@
 
         // Démarre sur submit de formulaire (sauf ceux avec data-confirm)
         document.addEventListener('submit', function(e) {
-            if (e.target.dataset.confirm) return;
+            if (e.target && e.target.dataset && e.target.dataset.confirm) return;
             NProgress.start();
         });
 

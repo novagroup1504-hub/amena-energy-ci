@@ -11,7 +11,11 @@
 @section('content')
     <div class="max-w-lg">
         <x-card title="Modifier la catégorie">
-            <form method="POST" action="{{ route('expense-categories.update', $expenseCategory) }}" class="space-y-5">
+            <form method="POST" action="{{ route('expense-categories.update', $expenseCategory) }}" class="space-y-5"
+                data-confirm="Enregistrer les modifications de la catégorie « {{ $expenseCategory->name }} » ?"
+                data-confirm-title="Confirmer la modification"
+                data-confirm-icon="question"
+                data-confirm-btn="Enregistrer">
                 @csrf @method('PUT')
 
                 <div>

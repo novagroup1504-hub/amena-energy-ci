@@ -64,6 +64,24 @@ class DocumentController extends Controller
         return redirect($document->cloudinary_url);
     }
 
+    public function edit(Document $document)
+    {
+        return view('documents.edit', compact('document'));
+    }
+
+    public function update(Request $request, Document $document)
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'notes' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $document->update($validated);
+
+        return redirect()->route('documents.index')
+            ->with('success', 'Document mis à jour.');
+    }
+
     public function destroy(Document $document)
     {
         if ($document->cloudinary_public_id) {

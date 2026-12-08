@@ -47,6 +47,15 @@
                                 <x-icon name="download" class="h-3.5 w-3.5" /> Télécharger
                             </a>
                             @role('admin')
+                                <a href="{{ route('documents.edit', $doc) }}"
+                                    class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-blue-600 hover:text-blue-800"
+                                    data-confirm="Modifier le document « {{ $doc->title }} » ?"
+                                    data-confirm-href="true"
+                                    data-confirm-title="Modifier le document"
+                                    data-confirm-icon="question"
+                                    data-confirm-btn="Oui, modifier">
+                                    <x-icon name="edit" class="h-3.5 w-3.5" />
+                                </a>
                                 <form method="POST" action="{{ route('documents.destroy', $doc) }}"
                                     data-confirm="Supprimer le document « {{ $doc->title }} » ?"
                                     data-confirm-title="Supprimer le document"
