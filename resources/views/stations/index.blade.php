@@ -64,8 +64,10 @@
                                             Modifier
                                         </x-btn>
                                         <form method="POST" action="{{ route('stations.destroy', $station) }}" class="inline"
-                                            x-data
-                                            @submit.prevent="if(confirm('Archiver cette station ?')) $el.submit()">
+                                            data-confirm="Archiver la station « {{ $station->name }} » ?"
+                                            data-confirm-title="Archiver la station"
+                                            data-confirm-btn="Oui, archiver"
+                                            data-confirm-color="#1e3a5f">
                                             @csrf @method('DELETE')
                                             <x-btn variant="ghost" size="xs" icon="trash" type="submit">Archiver</x-btn>
                                         </form>

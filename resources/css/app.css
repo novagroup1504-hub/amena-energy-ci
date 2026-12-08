@@ -9,8 +9,165 @@
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
         'Segoe UI Symbol', 'Noto Color Emoji';
 
-    --color-primary: #1e3a5f;
-    --color-accent: #2563eb;
-    --color-surface: #ffffff;
-    --color-muted: #64748b;
+    --color-primary:  #1e3a5f;
+    --color-primary-light: #2d5a8e;
+    --color-gold:     #c9a84c;
+    --color-gold-light: #e8c97a;
+    --color-accent:   #2563eb;
+    --color-surface:  #ffffff;
+    --color-muted:    #64748b;
+}
+
+/* Inter is loaded via <link> in the layout head */
+
+/* =========================================================
+   BASE
+   ========================================================= */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    color: #111827;
+    background: #f9fafb;
+}
+
+/* =========================================================
+   LAYOUT HELPER
+   ========================================================= */
+.text-muted { color: var(--color-muted); }
+.text-primary { color: var(--color-primary); }
+.text-gold { color: var(--color-gold); }
+.bg-primary { background-color: var(--color-primary); }
+
+/* =========================================================
+   TABLE STYLES
+   ========================================================= */
+table th {
+    font-size: .7rem;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: #6b7280;
+}
+table tbody tr { transition: background .15s; }
+table tbody tr:hover { background: #f0f6ff; }
+
+/* =========================================================
+   FORM INPUTS
+   ========================================================= */
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+    appearance: none;
+    background: #fff;
+    border: 1.5px solid #e5e7eb;
+    border-radius: .5rem;
+    padding: .5rem .75rem;
+    font-size: .875rem;
+    color: #111827;
+    transition: border-color .2s, box-shadow .2s;
+    width: 100%;
+}
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus,
+input[type="number"]:focus,
+input[type="date"]:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #1e3a5f;
+    box-shadow: 0 0 0 3px rgba(30,58,95,.12);
+}
+
+/* =========================================================
+   PAGINATION (Laravel)
+   ========================================================= */
+nav[role="navigation"] span[aria-current="page"] span,
+nav[role="navigation"] .page-item.active .page-link {
+    background: #1e3a5f !important;
+    color: #fff !important;
+    border-color: #1e3a5f !important;
+}
+
+/* =========================================================
+   SWEETALERT2 — Custom theme
+   ========================================================= */
+.swal2-popup {
+    border-radius: 16px !important;
+    font-family: 'Inter', sans-serif !important;
+}
+.swal2-title {
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    color: #1e3a5f !important;
+}
+.swal2-confirm {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: .55rem 1.4rem !important;
+}
+.swal2-cancel {
+    border-radius: 8px !important;
+    font-weight: 600 !important;
+    padding: .55rem 1.4rem !important;
+}
+.swal2-toast {
+    border-radius: 12px !important;
+    box-shadow: 0 8px 24px rgba(0,0,0,.12) !important;
+}
+
+/* =========================================================
+   ANIMATIONS
+   ========================================================= */
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+@keyframes slideInLeft {
+    from { opacity: 0; transform: translateX(-16px); }
+    to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes shimmer {
+    0%   { background-position: -200% 0; }
+    100% { background-position:  200% 0; }
+}
+
+.animate-fade-in-up  { animation: fadeInUp .35s ease both; }
+.animate-fade-in     { animation: fadeIn .3s ease both; }
+.animate-slide-left  { animation: slideInLeft .3s ease both; }
+
+/* Stagger children */
+.stagger-children > * { animation: fadeInUp .35s ease both; }
+.stagger-children > *:nth-child(1) { animation-delay: .05s; }
+.stagger-children > *:nth-child(2) { animation-delay: .10s; }
+.stagger-children > *:nth-child(3) { animation-delay: .15s; }
+.stagger-children > *:nth-child(4) { animation-delay: .20s; }
+.stagger-children > *:nth-child(5) { animation-delay: .25s; }
+.stagger-children > *:nth-child(6) { animation-delay: .30s; }
+
+/* Card hover */
+.card-hover {
+    transition: box-shadow .2s, transform .2s;
+}
+.card-hover:hover {
+    box-shadow: 0 8px 24px rgba(30,58,95,.10);
+    transform: translateY(-2px);
+}
+
+/* Skeleton loader */
+.skeleton {
+    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: .5rem;
 }

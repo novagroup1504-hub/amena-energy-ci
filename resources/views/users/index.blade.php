@@ -61,8 +61,11 @@
                                     </a>
                                     @if ($user->id !== auth()->id())
                                         <form method="POST" action="{{ route('users.destroy', $user) }}"
-                                              x-data
-                                              @submit.prevent="if(confirm('Supprimer cet utilisateur ?')) $el.submit()">
+                                              data-confirm="Supprimer l'utilisateur « {{ $user->name }} » ? Cette action est irréversible."
+                                              data-confirm-title="Supprimer l'utilisateur"
+                                              data-confirm-btn="Supprimer"
+                                              data-confirm-color="#dc2626"
+                                              data-confirm-icon="warning">
                                             @csrf
                                             @method('DELETE')
                                             <button type="submit" class="text-sm text-red-600 hover:text-red-800 font-medium">

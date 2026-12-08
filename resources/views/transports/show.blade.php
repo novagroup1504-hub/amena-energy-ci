@@ -10,8 +10,11 @@
 
 @section('header_actions')
     @if ($transport->isDraft())
-        <form method="POST" action="{{ route('transports.validate', $transport) }}" class="inline" x-data
-            @submit.prevent="if(confirm('Valider ce transport ?')) $el.submit()">
+        <form method="POST" action="{{ route('transports.validate', $transport) }}" class="inline"
+            data-confirm="Valider ce transport du {{ formatDate($transport->date) }} ? Cette action est définitive."
+            data-confirm-title="Valider le transport"
+            data-confirm-btn="Oui, valider"
+            data-confirm-icon="question">
             @csrf @method('PATCH')
             <x-btn type="submit" size="sm" icon="check">Valider</x-btn>
         </form>

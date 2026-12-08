@@ -1,53 +1,148 @@
-@extends('layouts.auth')
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Connexion — Amena Energy CI</title>
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#1e3a5f">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
+    <style>
+        @keyframes fadeInUp {
+            from { opacity:0; transform:translateY(24px); }
+            to   { opacity:1; transform:translateY(0); }
+        }
+        @keyframes float {
+            0%,100% { transform:translateY(0); }
+            50%      { transform:translateY(-8px); }
+        }
+        .animate-fade-in-up { animation: fadeInUp .5s ease both; }
+        .logo-float { animation: float 4s ease-in-out infinite; }
 
-@section('title', 'Connexion — Transport Citernes')
+        body {
+            background: linear-gradient(135deg, #0f1d33 0%, #1e3a5f 50%, #2d5a8e 100%);
+            min-height: 100vh;
+            display: flex; align-items: center; justify-content: center;
+            padding: 1.5rem;
+            position: relative; overflow: hidden;
+        }
+        body::before {
+            content: '';
+            position: absolute; inset: 0;
+            background: radial-gradient(ellipse at 20% 50%, rgba(201,168,76,.08) 0%, transparent 60%),
+                        radial-gradient(ellipse at 80% 20%, rgba(45,90,142,.15) 0%, transparent 50%);
+            pointer-events: none;
+        }
+        .login-card {
+            background: rgba(255,255,255,.97);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            width: 100%; max-width: 420px;
+            box-shadow: 0 24px 60px rgba(0,0,0,.35), 0 0 0 1px rgba(201,168,76,.2);
+        }
+        .input-field {
+            width: 100%;
+            border: 1.5px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-size: .9rem;
+            transition: border-color .2s, box-shadow .2s;
+            outline: none;
+            background: #fafafa;
+        }
+        .input-field:focus {
+            border-color: #1e3a5f;
+            box-shadow: 0 0 0 3px rgba(30,58,95,.12);
+            background: #fff;
+        }
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, #1e3a5f 0%, #2d5a8e 100%);
+            color: #fff; border: none; border-radius: 10px;
+            padding: 12px; font-size: .95rem; font-weight: 700;
+            cursor: pointer; letter-spacing: .3px;
+            transition: transform .15s, box-shadow .2s, opacity .15s;
+            position: relative; overflow: hidden;
+        }
+        .btn-login::after {
+            content: '';
+            position: absolute; inset: 0;
+            background: linear-gradient(135deg, transparent, rgba(255,255,255,.08));
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(30,58,95,.4);
+        }
+        .btn-login:active { transform: translateY(0); }
+        .divider {
+            display: flex; align-items: center; gap: .75rem;
+            color: #9ca3af; font-size: .8rem; margin: 1.25rem 0;
+        }
+        .divider::before, .divider::after {
+            content: ''; flex: 1; height: 1px; background: #e5e7eb;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-card animate-fade-in-up">
 
-@section('content')
-    <h2 class="text-xl font-semibold text-gray-800 mb-6">Connexion</h2>
-
-    @if ($errors->any())
-        <div class="mb-4 rounded bg-red-50 border border-red-200 px-4 py-3 text-sm text-red-700">
-            {{ $errors->first() }}
+        {{-- Logo + branding --}}
+        <div class="text-center mb-8">
+            <div class="logo-float inline-block mb-4">
+                <img src="/icons/icon-192.png" alt="Amena Energy CI"
+                     class="h-20 w-20 rounded-2xl mx-auto object-cover shadow-xl"
+                     style="border: 2px solid rgba(201,168,76,.5);">
+            </div>
+            <h1 class="text-2xl font-black tracking-tight" style="color:#1e3a5f;">AMENA ENERGY CI</h1>
+            <p class="text-sm mt-1" style="color:#c9a84c; font-weight:600;">
+                Notre priorité la satisfaction du client
+            </p>
+            <div class="divider"><span>Gestion du Transport</span></div>
         </div>
-    @endif
 
-    <form method="POST" action="{{ route('login') }}" class="space-y-5">
-        @csrf
+        {{-- Erreurs --}}
+        @if ($errors->any())
+            <div class="mb-4 p-3 rounded-lg text-sm font-medium text-red-700 bg-red-50 border border-red-200">
+                {{ $errors->first() }}
+            </div>
+        @endif
 
-        <div>
-            <label for="email" class="block text-sm font-medium text-gray-700">Adresse e-mail</label>
-            <input
-                type="email"
-                id="email"
-                name="email"
-                value="{{ old('email') }}"
-                required
-                autofocus
-                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent sm:text-sm"
-            >
-        </div>
+        {{-- Formulaire --}}
+        <form method="POST" action="{{ route('login') }}" class="space-y-4">
+            @csrf
 
-        <div>
-            <label for="password" class="block text-sm font-medium text-gray-700">Mot de passe</label>
-            <input
-                type="password"
-                id="password"
-                name="password"
-                required
-                class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent sm:text-sm"
-            >
-        </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Adresse email</label>
+                <input type="email" name="email" value="{{ old('email') }}" required autofocus
+                       placeholder="votre@email.com"
+                       class="input-field @error('email') border-red-400 @enderror">
+            </div>
 
-        <div class="flex items-center">
-            <input type="checkbox" id="remember" name="remember" class="h-4 w-4 rounded border-gray-300 text-accent">
-            <label for="remember" class="ml-2 block text-sm text-gray-700">Se souvenir de moi</label>
-        </div>
+            <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-1.5">Mot de passe</label>
+                <input type="password" name="password" required
+                       placeholder="••••••••"
+                       class="input-field @error('password') border-red-400 @enderror">
+            </div>
 
-        <button
-            type="submit"
-            class="w-full flex justify-center py-2 px-4 border border-transparent rounded-md shadow-sm text-sm font-medium text-white bg-accent hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent"
-        >
-            Se connecter
-        </button>
-    </form>
-@endsection
+            <div class="flex items-center justify-between pt-1">
+                <label class="flex items-center gap-2 cursor-pointer">
+                    <input type="checkbox" name="remember" class="rounded border-gray-300 text-blue-600">
+                    <span class="text-sm text-gray-600">Se souvenir de moi</span>
+                </label>
+            </div>
+
+            <button type="submit" class="btn-login mt-2">
+                Se connecter
+            </button>
+        </form>
+
+        <p class="text-center text-xs text-gray-400 mt-6">
+            Amena Energy CI &copy; {{ date('Y') }} — Accès réservé
+        </p>
+    </div>
+</body>
+</html>

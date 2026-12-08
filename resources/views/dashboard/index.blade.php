@@ -54,8 +54,10 @@
     </div>
 
     @if ($nbDraft > 0)
-        <div class="mb-4 rounded-md border border-yellow-200 bg-yellow-50 px-4 py-3 text-sm text-yellow-800">
-            {{ $nbDraft }} transport{{ $nbDraft > 1 ? 's' : '' }} en brouillon — pensez à valider.
+        <div class="mb-4 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800 flex items-center gap-3 animate-fade-in-up"
+             style="border-left: 4px solid #c9a84c;">
+            <x-icon name="info" class="h-4 w-4 text-amber-600 shrink-0" />
+            <span>{{ $nbDraft }} transport{{ $nbDraft > 1 ? 's' : '' }} en brouillon — pensez à valider.</span>
         </div>
     @endif
 
@@ -141,27 +143,31 @@
                 {
                     label: 'Transports',
                     data: @json($chartData['transports']),
-                    backgroundColor: 'rgba(37, 99, 235, 0.7)',
-                    borderRadius: 4,
+                    backgroundColor: 'rgba(30,58,95,.75)',
+                    borderRadius: 6,
+                    borderSkipped: false,
                 },
                 {
                     label: 'Dépenses',
                     data: @json($chartData['depenses']),
-                    backgroundColor: 'rgba(239, 68, 68, 0.7)',
-                    borderRadius: 4,
+                    backgroundColor: 'rgba(201,168,76,.75)',
+                    borderRadius: 6,
+                    borderSkipped: false,
                 }
             ]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } },
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 16 } }
+            },
             scales: {
                 y: {
-                    ticks: {
-                        callback: (v) => new Intl.NumberFormat('fr-FR').format(v)
-                    }
-                }
+                    grid: { color: 'rgba(0,0,0,.04)' },
+                    ticks: { callback: (v) => new Intl.NumberFormat('fr-FR').format(v), font: { size: 11 } }
+                },
+                x: { grid: { display: false } }
             }
         }
     });
@@ -177,14 +183,19 @@
                     {{ $resume['gasoil'] }},
                     {{ $resume['depenses_supp'] }}
                 ],
-                backgroundColor: ['#2563eb', '#f59e0b', '#6366f1'],
-                hoverOffset: 4
+                backgroundColor: ['#1e3a5f', '#c9a84c', '#2d5a8e'],
+                hoverOffset: 6,
+                borderWidth: 2,
+                borderColor: '#fff',
             }]
         },
         options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom' } }
+            plugins: {
+                legend: { position: 'bottom', labels: { usePointStyle: true, padding: 14, font: { size: 12 } } }
+            },
+            cutout: '65%'
         }
     });
 </script>

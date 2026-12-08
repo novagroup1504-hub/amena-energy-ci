@@ -47,8 +47,11 @@
                                 <x-icon name="download" class="h-3.5 w-3.5" /> Télécharger
                             </a>
                             @role('admin')
-                                <form method="POST" action="{{ route('documents.destroy', $doc) }}" x-data
-                                    @submit.prevent="if(confirm('Supprimer ce document ?')) $el.submit()">
+                                <form method="POST" action="{{ route('documents.destroy', $doc) }}"
+                                    data-confirm="Supprimer le document « {{ $doc->title }} » ?"
+                                    data-confirm-title="Supprimer le document"
+                                    data-confirm-btn="Supprimer"
+                                    data-confirm-color="#dc2626">
                                     @csrf @method('DELETE')
                                     <button type="submit" class="inline-flex items-center gap-1 px-2 py-1 text-xs font-medium text-red-500 hover:text-red-700">
                                         <x-icon name="trash" class="h-3.5 w-3.5" />
