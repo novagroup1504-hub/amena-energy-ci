@@ -10,7 +10,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Amena">
-    <link rel="apple-touch-icon" href="/icons/icon-192.png">
+    <link rel="apple-touch-icon" href="/icons/icon-192.png?v=2">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -200,7 +200,7 @@
     >
         {{-- Logo --}}
         <div class="h-20 flex items-center px-5 border-b border-white/10 shrink-0">
-            <img src="/icons/icon-192.png" alt="Amena Energy CI"
+            <img src="/icons/icon-192.png?v=2" alt="Amena Energy CI"
                  class="h-10 w-10 rounded-lg object-cover mr-3 shadow-lg"
                  style="border: 1px solid rgba(201,168,76,.4);">
             <div>

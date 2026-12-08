@@ -98,7 +98,7 @@
         {{-- Logo + branding --}}
         <div class="text-center mb-8">
             <div class="logo-float inline-block mb-4">
-                <img src="/icons/icon-192.png" alt="Amena Energy CI"
+                <img src="/icons/icon-192.png?v=2" alt="Amena Energy CI"
                      class="h-20 w-20 rounded-2xl mx-auto object-cover shadow-xl"
                      style="border: 2px solid rgba(201,168,76,.5);">
             </div>

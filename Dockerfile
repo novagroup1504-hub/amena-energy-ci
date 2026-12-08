@@ -38,26 +38,22 @@ RUN composer install --no-dev --optimize-autoloader --no-scripts --no-interactio
 
 # Copier package.json et installer JS
 COPY package.json package-lock.json ./
-RUN npm ci
+RUN sed -i 's|https://registry.npmmirror.com|https://registry.npmjs.org|g' package-lock.json \
+    && npm ci
 
 # Copier tout le code
 COPY . .
 
 # Build assets Vite
-RUN npm run build
+RUN npm run build && rm -rf node_modules
 
-# Permissions storage et cache
+# Permissions storage et cache + discovery des packages Laravel
 RUN mkdir -p storage/framework/{sessions,views,cache} \
     && mkdir -p storage/logs \
     && mkdir -p bootstrap/cache \
+    && php artisan package:discover --ansi \
     && chown -R www-data:www-data storage bootstrap/cache \
     && chmod -R 775 storage bootstrap/cache
-
-# Optimisation Laravel production
-RUN php artisan config:cache \
-    && php artisan route:cache \
-    && php artisan view:cache \
-    && php artisan event:cache
 
 # Configuration Nginx
 COPY docker/nginx.conf /etc/nginx/nginx.conf

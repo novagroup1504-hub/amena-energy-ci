@@ -1,7 +1,7 @@
 // Service Worker — Transport Citernes
 // Consultation offline uniquement. Saisie et modification nécessitent Internet.
 
-const CACHE_NAME = 'tc-cache-v1';
+const CACHE_NAME = 'tc-cache-v2';
 const OFFLINE_URL = '/offline.html';
 
 // Ressources à mettre en cache pour fonctionnement offline (consultation)
