@@ -31,7 +31,13 @@ Route::middleware(['auth'])->group(function () {
 
     // Transports — admin + gestionnaire
     Route::middleware(['role:admin|gestionnaire'])->group(function () {
-        Route::resource('transports', TransportController::class)->except(['destroy']);
+        Route::resource('transports', TransportController::class)->except(['destroy', 'edit', 'update']);
+        Route::get('transports/{transport}/edit', [TransportController::class, 'edit'])
+            ->middleware('edit_window:transport')
+            ->name('transports.edit');
+        Route::put('transports/{transport}', [TransportController::class, 'update'])
+            ->middleware('edit_window:transport')
+            ->name('transports.update');
         Route::patch('transports/{transport}/validate', [TransportController::class, 'validate'])->name('transports.validate');
         Route::patch('transports/{transport}/cancel', [TransportController::class, 'cancel'])->name('transports.cancel');
     });
