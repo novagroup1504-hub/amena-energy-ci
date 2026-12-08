@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AuditController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DocumentController;
@@ -66,6 +67,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/reports/export/pdf', [ReportController::class, 'exportPdf'])->name('reports.export-pdf');
         Route::get('/reports/export/csv/transports', [ReportController::class, 'exportCsv'])->name('reports.export-csv');
         Route::get('/reports/export/csv/financier', [ReportController::class, 'exportFinancialCsv'])->name('reports.export-financial-csv');
+    });
+
+    // Audit log — admin only
+    Route::middleware(['role:admin'])->group(function () {
+        Route::get('/audit', [AuditController::class, 'index'])->name('audit.index');
     });
 
     // Users — admin only
