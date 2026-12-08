@@ -2,6 +2,8 @@
 
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ExpenseCategoryController;
+use App\Http\Controllers\ExpenseController;
 use App\Http\Controllers\StationController;
 use App\Http\Controllers\TransportController;
 use App\Http\Controllers\UserController;
@@ -28,6 +30,23 @@ Route::middleware(['auth'])->group(function () {
         Route::resource('transports', TransportController::class)->except(['destroy']);
         Route::patch('transports/{transport}/validate', [TransportController::class, 'validate'])->name('transports.validate');
         Route::patch('transports/{transport}/cancel', [TransportController::class, 'cancel'])->name('transports.cancel');
+    });
+
+    // Expenses — admin + gestionnaire + comptable (view)
+    Route::middleware(['role:admin|gestionnaire|comptable'])->group(function () {
+        Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
+    });
+    Route::middleware(['role:admin|gestionnaire'])->group(function () {
+        Route::get('/expenses/create', [ExpenseController::class, 'create'])->name('expenses.create');
+        Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
+        Route::get('/expenses/{expense}/edit', [ExpenseController::class, 'edit'])->name('expenses.edit');
+        Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])->name('expenses.update');
+        Route::delete('/expenses/{expense}', [ExpenseController::class, 'destroy'])->name('expenses.destroy');
+    });
+
+    // Expense categories — admin only
+    Route::middleware(['role:admin'])->group(function () {
+        Route::resource('expense-categories', ExpenseCategoryController::class)->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
     });
 
     // Users — admin only
