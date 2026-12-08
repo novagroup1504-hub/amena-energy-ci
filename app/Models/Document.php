@@ -12,6 +12,7 @@ class Document extends Model
 
     protected $fillable = [
         'title', 'file_path', 'file_name', 'mime_type', 'file_size',
+        'cloudinary_public_id', 'cloudinary_url',
         'documentable_type', 'documentable_id', 'notes', 'uploaded_by',
     ];
 
@@ -40,8 +41,21 @@ class Document extends Model
     public function humanSize(): string
     {
         $bytes = $this->file_size;
-        if ($bytes < 1024) return $bytes . ' o';
+        if ($bytes < 1024)    return $bytes . ' o';
         if ($bytes < 1048576) return round($bytes / 1024, 1) . ' Ko';
         return round($bytes / 1048576, 1) . ' Mo';
+    }
+
+    /**
+     * URL d'affichage/téléchargement : Cloudinary si disponible, sinon route locale.
+     */
+    public function displayUrl(): string
+    {
+        return $this->cloudinary_url ?: route('documents.download', $this->id);
+    }
+
+    public function storedOnCloudinary(): bool
+    {
+        return !empty($this->cloudinary_public_id);
     }
 }
