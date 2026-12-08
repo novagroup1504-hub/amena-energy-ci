@@ -5,11 +5,12 @@ namespace App\Http\Controllers;
 use App\Models\Document;
 use App\Services\CloudinaryService;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 
 class DocumentController extends Controller
 {
-    public function index(Request $request)
+    public function __construct(private CloudinaryService $cloudinary) {}
+
+    public function index()
     {
         $documents = Document::with('uploader')
             ->orderByDesc('created_at')
@@ -31,87 +32,47 @@ class DocumentController extends Controller
             'notes' => ['nullable', 'string', 'max:1000'],
         ]);
 
-        $file = $request->file('file');
-        $data = [
-            'title'       => $request->input('title'),
-            'file_name'   => $file->getClientOriginalName(),
-            'mime_type'   => $file->getMimeType(),
-            'file_size'   => $file->getSize(),
-            'notes'       => $request->input('notes'),
-            'uploaded_by' => $request->user()->id,
-        ];
+        $file   = $request->file('file');
+        $result = $this->cloudinary->upload($file, 'amena-energy/documents');
 
-        // Uploader sur Cloudinary si configuré, sinon fallback local
-        if ($this->cloudinaryConfigured()) {
-            try {
-                $cloudinary = app(CloudinaryService::class);
-                $result     = $cloudinary->upload($file, 'amena-energy/documents');
-
-                $data['file_path']            = $result['public_id'];
-                $data['cloudinary_public_id'] = $result['public_id'];
-                $data['cloudinary_url']       = $result['url'];
-            } catch (\Throwable $e) {
-                // Fallback sur stockage local si Cloudinary échoue
-                $data['file_path'] = $this->storeLocally($file);
-            }
-        } else {
-            $data['file_path'] = $this->storeLocally($file);
-        }
-
-        Document::create($data);
+        Document::create([
+            'title'               => $request->input('title'),
+            'file_name'           => $file->getClientOriginalName(),
+            'mime_type'           => $file->getMimeType(),
+            'file_size'           => $file->getSize(),
+            'file_path'           => $result['public_id'],
+            'cloudinary_public_id'=> $result['public_id'],
+            'cloudinary_url'      => $result['url'],
+            'notes'               => $request->input('notes'),
+            'uploaded_by'         => $request->user()->id,
+        ]);
 
         return redirect()->route('documents.index')
             ->with('success', 'Document téléversé avec succès.');
     }
 
+    /**
+     * Télécharger = redirection directe vers l'URL Cloudinary (CDN).
+     * Pas de passage par le serveur Laravel.
+     */
     public function download(Document $document)
     {
-        // Si le document est sur Cloudinary, rediriger vers l'URL CDN
-        if ($document->storedOnCloudinary()) {
-            return redirect($document->cloudinary_url);
+        if (!$document->cloudinary_url) {
+            abort(404, 'Fichier non disponible.');
         }
 
-        // Fallback : stockage local
-        if (!Storage::disk('local')->exists($document->file_path)) {
-            abort(404, 'Fichier introuvable.');
-        }
-
-        return Storage::disk('local')->download(
-            $document->file_path,
-            $document->file_name
-        );
+        return redirect($document->cloudinary_url);
     }
 
     public function destroy(Document $document)
     {
-        // Supprimer de Cloudinary si applicable
-        if ($document->storedOnCloudinary()) {
-            try {
-                $cloudinary = app(CloudinaryService::class);
-                $cloudinary->delete($document->cloudinary_public_id, $document->isImage());
-            } catch (\Throwable) {
-                // On supprime quand même l'entrée DB même si Cloudinary échoue
-            }
-        } else {
-            Storage::disk('local')->delete($document->file_path);
+        if ($document->cloudinary_public_id) {
+            $this->cloudinary->delete($document->cloudinary_public_id, $document->isImage());
         }
 
         $document->delete();
 
         return redirect()->route('documents.index')
             ->with('success', 'Document supprimé.');
-    }
-
-    private function storeLocally(\Illuminate\Http\UploadedFile $file): string
-    {
-        $ext  = $file->getClientOriginalExtension();
-        $name = \Illuminate\Support\Str::uuid() . '.' . $ext;
-        return $file->storeAs('documents/' . date('Y/m'), $name, 'local');
-    }
-
-    private function cloudinaryConfigured(): bool
-    {
-        return !empty(config('cloudinary.cloud_name'))
-            && config('cloudinary.cloud_name') !== 'your_cloud_name';
     }
 }
