@@ -1,25 +1,35 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Tableau de bord — Transport Citernes</title>
-    @vite(['resources/css/app.css', 'resources/js/app.js'])
-</head>
-<body class="bg-gray-50 min-h-screen" x-data>
-    <header class="bg-primary text-white px-6 py-4 flex items-center justify-between">
-        <h1 class="text-lg font-bold">Transport Citernes</h1>
-        <div class="flex items-center gap-4 text-sm">
-            <span>{{ auth()->user()->name }}</span>
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="underline hover:no-underline">Déconnexion</button>
-            </form>
-        </div>
-    </header>
-    <main class="p-6">
-        <h2 class="text-xl font-semibold text-gray-800">Tableau de bord</h2>
-        <p class="mt-2 text-muted">Bienvenue, {{ auth()->user()->name }}.</p>
-    </main>
-</body>
-</html>
+@extends('layouts.app')
+
+@section('title', 'Tableau de bord')
+
+@section('content')
+    <div class="mb-6">
+        <h2 class="text-xl font-bold text-gray-900">Tableau de bord</h2>
+        <p class="mt-1 text-sm text-muted">Vue d'ensemble des opérations de transport.</p>
+    </div>
+
+    {{-- KPI cards placeholder (Task 9 remplacera ces données statiques) --}}
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+        <x-stat-card label="Total Transports" value="—" icon="truck" color="blue" />
+        <x-stat-card label="Frais de route" value="—" icon="credit-card" color="yellow" />
+        <x-stat-card label="Gasoil" value="—" icon="filter" color="red" />
+        <x-stat-card label="Avoir disponible" value="—" icon="bar-chart-2" color="green" />
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <x-card title="Derniers transports">
+            <x-empty-state
+                icon="truck"
+                title="Aucun transport enregistré"
+                description="Les opérations apparaîtront ici une fois saisies."
+            />
+        </x-card>
+
+        <x-card title="Dépenses récentes">
+            <x-empty-state
+                icon="credit-card"
+                title="Aucune dépense enregistrée"
+            />
+        </x-card>
+    </div>
+@endsection
