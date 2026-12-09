@@ -25,21 +25,13 @@ class ReportController extends Controller
         $citernes   = Citerne::orderBy('nom')->get();
         $citerne    = $citerneId ? Citerne::find($citerneId) : null;
 
-        $query = Transport::validated()->forPeriod($from, $to);
-        if ($citerneId) {
-            $query->where('citerne_id', $citerneId);
-        }
+        $totalTransports = (int) Transport::validated()->forPeriod($from, $to)
+            ->when($citerneId, fn($q) => $q->where('citerne_id', $citerneId))
+            ->sum('total_amount');
 
-        $totalTransports = (int) (clone $query)->sum('total_amount');
-
-        $expenseQuery = Expense::forPeriod($from, $to);
-        if ($citerneId) {
-            $expenseQuery->whereHas('transport', fn($q) => $q->where('citerne_id', $citerneId));
-        }
-
-        $fraisDeRoute = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'route'))->sum('amount');
-        $gasoil       = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'gasoil'))->sum('amount');
-        $depensesSupp = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'supplementaire'))->sum('amount');
+        $fraisDeRoute = (int) Expense::forPeriod($from, $to)->whereHas('category', fn($q) => $q->where('type', 'route'))->sum('amount');
+        $gasoil       = (int) Expense::forPeriod($from, $to)->whereHas('category', fn($q) => $q->where('type', 'gasoil'))->sum('amount');
+        $depensesSupp = (int) Expense::forPeriod($from, $to)->whereHas('category', fn($q) => $q->where('type', 'supplementaire'))->sum('amount');
 
         $resume = $this->calculator->resume($totalTransports, $fraisDeRoute, $gasoil, $depensesSupp);
 
@@ -53,23 +45,18 @@ class ReportController extends Controller
         $citerneId = $request->get('citerne_id');
         $citerne   = $citerneId ? Citerne::find($citerneId) : null;
 
-        $transportQuery = Transport::with(['allocations.station', 'citerne'])->forPeriod($from, $to)->orderBy('date');
-        if ($citerneId) {
-            $transportQuery->where('citerne_id', $citerneId);
-        }
-        $transports = $transportQuery->get();
-
-        $expenseQuery = Expense::forPeriod($from, $to);
-        if ($citerneId) {
-            $expenseQuery->whereHas('transport', fn($q) => $q->where('citerne_id', $citerneId));
-        }
+        $transports = Transport::with(['allocations.station', 'citerne'])
+            ->forPeriod($from, $to)
+            ->when($citerneId, fn($q) => $q->where('citerne_id', $citerneId))
+            ->orderBy('date')
+            ->get();
 
         $totalTransports = (int) Transport::validated()->forPeriod($from, $to)
             ->when($citerneId, fn($q) => $q->where('citerne_id', $citerneId))
             ->sum('total_amount');
-        $fraisDeRoute    = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'route'))->sum('amount');
-        $gasoil          = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'gasoil'))->sum('amount');
-        $depensesSupp    = (int) (clone $expenseQuery)->whereHas('category', fn($q) => $q->where('type', 'supplementaire'))->sum('amount');
+        $fraisDeRoute    = (int) Expense::forPeriod($from, $to)->whereHas('category', fn($q) => $q->where('type', 'route'))->sum('amount');
+        $gasoil          = (int) Expense::forPeriod($from, $to)->whereHas('category', fn($q) => $q->where('type', 'gasoil'))->sum('amount');
+        $depensesSupp    = (int) Expense::forPeriod($from, $to)->whereHas('category', fn($q) => $q->where('type', 'supplementaire'))->sum('amount');
 
         $resume = $this->calculator->resume($totalTransports, $fraisDeRoute, $gasoil, $depensesSupp);
 

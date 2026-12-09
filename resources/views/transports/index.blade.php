@@ -65,23 +65,27 @@
                                     </x-badge>
                                 </td>
                                 <td class="px-5 py-3 text-right">
-                                    <div class="inline-flex items-center justify-end gap-1">
-                                        <x-btn href="{{ route('transports.show', $transport) }}" variant="ghost" size="xs" icon="eye">
-                                            Voir
-                                        </x-btn>
-                                        @php
-                                            $canEditTransport = auth()->user()->hasRole('admin') || ($transport->isDraft() && $transport->created_at >= now()->subHours(24));
-                                            $canDeleteTransport = auth()->user()->hasRole('admin') || $transport->created_at >= now()->subHours(24);
-                                        @endphp
+                                    @php
+                                        $canEditTransport = auth()->user()->hasRole('admin') || ($transport->isDraft() && $transport->created_at >= now()->subHours(24));
+                                        $canDeleteTransport = auth()->user()->hasRole('admin') || $transport->created_at >= now()->subHours(24);
+                                    @endphp
+                                    <div class="inline-flex items-center justify-end gap-1.5">
+                                        <a href="{{ route('transports.show', $transport) }}"
+                                            title="Voir"
+                                            class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-gray-500 bg-gray-100 hover:bg-gray-200 active:scale-90 transition">
+                                            <x-icon name="eye" class="h-4 w-4" />
+                                        </a>
                                         @if ($canEditTransport)
-                                            <x-btn href="{{ route('transports.edit', $transport) }}" variant="ghost" size="xs" icon="edit"
+                                            <a href="{{ route('transports.edit', $transport) }}"
+                                                title="Modifier"
                                                 data-confirm="Modifier le transport du {{ formatDate($transport->date) }} ?"
                                                 data-confirm-href="true"
                                                 data-confirm-title="Modifier le transport"
                                                 data-confirm-icon="question"
-                                                data-confirm-btn="Oui, modifier">
-                                                Modifier
-                                            </x-btn>
+                                                data-confirm-btn="Oui, modifier"
+                                                class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 active:scale-90 transition">
+                                                <x-icon name="edit" class="h-4 w-4" />
+                                            </a>
                                         @endif
                                         @if ($canDeleteTransport)
                                             <form method="POST" action="{{ route('transports.destroy', $transport) }}" class="inline"
@@ -90,9 +94,10 @@
                                                 data-confirm-btn="Oui, supprimer"
                                                 data-confirm-color="#dc2626">
                                                 @csrf @method('DELETE')
-                                                <x-btn type="submit" variant="ghost" size="xs" icon="trash" class="text-red-600 hover:bg-red-50">
-                                                    Supprimer
-                                                </x-btn>
+                                                <button type="submit" title="Supprimer"
+                                                    class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 active:scale-90 transition">
+                                                    <x-icon name="trash" class="h-4 w-4" />
+                                                </button>
                                             </form>
                                         @endif
                                     </div>

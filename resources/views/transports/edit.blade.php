@@ -51,10 +51,10 @@
 
             <x-card title="Informations générales">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
+                    <div class="sm:col-span-2">
                         <label for="citerne_id" class="block text-sm font-medium text-gray-700">Citerne</label>
                         <select id="citerne_id" name="citerne_id"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent sm:text-sm
+                            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-base py-2.5
                                 @error('citerne_id') border-red-500 @enderror">
                             <option value="">— Sélectionner une citerne —</option>
                             @foreach($citernes as $c)
@@ -69,18 +69,18 @@
                         <label for="date" class="block text-sm font-medium text-gray-700">Date <span class="text-red-500">*</span></label>
                         <input type="date" id="date" name="date" value="{{ old('date', $transport->date->format('Y-m-d')) }}" required
                             max="{{ date('Y-m-d') }}"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent sm:text-sm">
+                            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-base py-2.5">
                     </div>
                     <div>
                         <label for="reference" class="block text-sm font-medium text-gray-700">Référence</label>
                         <input type="text" id="reference" name="reference" value="{{ old('reference', $transport->reference) }}" maxlength="50"
-                            class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent sm:text-sm">
+                            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-base py-2.5">
                     </div>
                 </div>
                 <div class="mt-4">
                     <label for="notes" class="block text-sm font-medium text-gray-700">Notes</label>
                     <textarea id="notes" name="notes" rows="2"
-                        class="mt-1 block w-full rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent sm:text-sm">{{ old('notes', $transport->notes) }}</textarea>
+                        class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-base py-2.5">{{ old('notes', $transport->notes) }}</textarea>
                 </div>
             </x-card>
 
@@ -90,38 +90,43 @@
                     <x-btn type="button" variant="secondary" size="sm" icon="plus" @click="addAllocation">Ajouter</x-btn>
                 </div>
 
-                <div class="space-y-3">
+                <div class="space-y-4">
                     <template x-for="(alloc, index) in allocations" :key="index">
-                        <div class="grid grid-cols-12 gap-2 items-start p-3 bg-gray-50 rounded-md">
-                            <div class="col-span-5">
-                                <label class="block text-xs font-medium text-gray-500 mb-1">Station</label>
-                                <select :name="'allocations[' + index + '][station_id]'" x-model="alloc.station_id"
-                                    class="block w-full rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-sm" required>
-                                    <option value="">— Sélectionner —</option>
-                                    @foreach ($stations as $station)
-                                        <option value="{{ $station->id }}">{{ $station->name }}</option>
-                                    @endforeach
-                                </select>
+                        <div class="relative p-4 bg-gray-50 rounded-lg border border-gray-100">
+                            <button type="button" @click="removeAllocation(index)" x-show="allocations.length > 1"
+                                class="absolute top-2 right-2 p-1.5 rounded-full text-red-500 hover:bg-red-50 active:scale-90 transition">
+                                <x-icon name="x" class="h-4 w-4" />
+                            </button>
+                            <div class="text-xs font-semibold text-accent mb-3" x-text="'Station ' + (index + 1)"></div>
+
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                <div class="sm:col-span-2">
+                                    <label class="block text-xs font-medium text-gray-500 mb-1">Station</label>
+                                    <select :name="'allocations[' + index + '][station_id]'" x-model="alloc.station_id"
+                                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-base py-2.5" required>
+                                        <option value="">— Sélectionner —</option>
+                                        @foreach ($stations as $station)
+                                            <option value="{{ $station->id }}">{{ $station->name }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-500 mb-1">Volume (litres)</label>
+                                    <input type="number" :name="'allocations[' + index + '][volume]'" x-model="alloc.volume"
+                                        @input="recalculate" min="1" required inputmode="numeric"
+                                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-base py-2.5">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-medium text-gray-500 mb-1">Prix / litre (FCFA)</label>
+                                    <input type="number" :name="'allocations[' + index + '][rate_snapshot]'" x-model="alloc.rate_snapshot"
+                                        @input="recalculate" min="1" required inputmode="numeric"
+                                        class="block w-full rounded-lg border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-base py-2.5">
+                                </div>
                             </div>
-                            <div class="col-span-2">
-                                <label class="block text-xs font-medium text-gray-500 mb-1">Volume (m³)</label>
-                                <input type="number" :name="'allocations[' + index + '][volume]'" x-model="alloc.volume"
-                                    @input="recalculate" min="1" required
-                                    class="block w-full rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-sm">
-                            </div>
-                            <div class="col-span-3">
-                                <label class="block text-xs font-medium text-gray-500 mb-1">Taux (FCFA/m³)</label>
-                                <input type="number" :name="'allocations[' + index + '][rate_snapshot]'" x-model="alloc.rate_snapshot"
-                                    @input="recalculate" min="1" required
-                                    class="block w-full rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-sm">
-                            </div>
-                            <div class="col-span-1 pt-5 text-right">
-                                <span class="text-xs font-medium text-gray-700" x-text="formatFcfa(alloc.amount)"></span>
-                            </div>
-                            <div class="col-span-1 pt-5 text-right">
-                                <button type="button" @click="removeAllocation(index)" x-show="allocations.length > 1" class="text-red-500 hover:text-red-700">
-                                    <x-icon name="x" class="h-4 w-4" />
-                                </button>
+
+                            <div class="mt-3 pt-3 border-t border-gray-200 flex justify-between items-center">
+                                <span class="text-xs font-medium text-gray-500">Montant station</span>
+                                <span class="text-sm font-bold text-accent" x-text="formatFcfa(alloc.amount)"></span>
                             </div>
                         </div>
                     </template>
@@ -133,9 +138,9 @@
                 </div>
             </x-card>
 
-            <div class="flex gap-3">
-                <x-btn type="submit" icon="check">Enregistrer</x-btn>
-                <x-btn href="{{ route('transports.show', $transport) }}" variant="secondary">Annuler</x-btn>
+            <div class="flex flex-col-reverse sm:flex-row gap-3">
+                <x-btn href="{{ route('transports.show', $transport) }}" variant="secondary" class="justify-center">Annuler</x-btn>
+                <x-btn type="submit" icon="check" class="justify-center flex-1 sm:flex-none">Enregistrer</x-btn>
             </div>
         </form>
     </div>

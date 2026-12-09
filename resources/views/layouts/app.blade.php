@@ -394,7 +394,14 @@
         // ── Barre de chargement NProgress ──────────────────────────────
         NProgress.configure({ showSpinner: true, speed: 300, minimum: 0.15 });
 
-        // Démarre sur chaque clic de lien (sauf ancres, nouveaux onglets, confirm)
+        // Détecte un lien de téléchargement (PDF, CSV, export) : pas de navigation de page
+        function isDownloadLink(el) {
+            if (el.hasAttribute('download')) return true;
+            var h = el.getAttribute('href') || '';
+            return /\/export\/|\/download|\.pdf|\.csv|\.xlsx/i.test(h);
+        }
+
+        // Démarre sur chaque clic de lien (sauf ancres, nouveaux onglets, confirm, téléchargements)
         document.addEventListener('click', function(e) {
             var el = e.target.closest('a');
             if (!el) return;
@@ -404,6 +411,12 @@
             var href = el.getAttribute('href');
             if (!href || href === '#' || href.startsWith('#')) return;
             if (el.dataset.confirmHref) return; // géré par SweetAlert
+            if (isDownloadLink(el)) {
+                // Téléchargement : barre brève puis fin automatique (pas de navigation)
+                NProgress.start();
+                setTimeout(function() { NProgress.done(); }, 1500);
+                return;
+            }
             NProgress.start();
         });
 

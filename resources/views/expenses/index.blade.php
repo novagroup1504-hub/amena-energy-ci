@@ -55,24 +55,26 @@
                                 <td class="px-5 py-3 text-sm font-medium text-right text-gray-900">{{ formatFcfa($expense->amount) }}</td>
                                 <td class="px-5 py-3 text-right">
                                     @can('expense.edit')
-                                        <div class="inline-flex items-center justify-end gap-1">
-                                            <x-btn href="{{ route('expenses.edit', $expense) }}" variant="ghost" size="xs" icon="edit"
+                                        <div class="inline-flex items-center justify-end gap-1.5">
+                                            <a href="{{ route('expenses.edit', $expense) }}" title="Modifier"
                                                 data-confirm="Modifier cette dépense du {{ formatDate($expense->date) }} ({{ formatFcfa($expense->amount) }}) ?"
                                                 data-confirm-href="true"
                                                 data-confirm-title="Modifier la dépense"
                                                 data-confirm-icon="question"
-                                                data-confirm-btn="Oui, modifier">
-                                                Modifier
-                                            </x-btn>
+                                                data-confirm-btn="Oui, modifier"
+                                                class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 active:scale-90 transition">
+                                                <x-icon name="edit" class="h-4 w-4" />
+                                            </a>
                                             <form method="POST" action="{{ route('expenses.destroy', $expense) }}" class="inline"
                                                 data-confirm="Supprimer la dépense « {{ $expense->category->name ?? 'Dépense' }} » de {{ formatFcfa($expense->amount) }} ?"
                                                 data-confirm-title="Supprimer la dépense"
                                                 data-confirm-btn="Oui, supprimer"
                                                 data-confirm-color="#dc2626">
                                                 @csrf @method('DELETE')
-                                                <x-btn type="submit" variant="ghost" size="xs" icon="trash" class="text-red-600 hover:bg-red-50">
-                                                    Supprimer
-                                                </x-btn>
+                                                <button type="submit" title="Supprimer"
+                                                    class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 active:scale-90 transition">
+                                                    <x-icon name="trash" class="h-4 w-4" />
+                                                </button>
                                             </form>
                                         </div>
                                     @endcan

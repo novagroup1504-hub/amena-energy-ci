@@ -72,7 +72,7 @@
                     </td>
                     @role('admin')
                     <td class="px-4 py-3">
-                        <div class="flex items-center justify-end gap-2">
+                        <div class="flex items-center justify-end gap-1.5">
                             @if($citerne->trashed())
                                 <form method="POST" action="{{ route('citernes.restore', $citerne->id) }}"
                                       data-confirm="Restaurer la citerne « {{ $citerne->nom }} » ?"
@@ -80,22 +80,35 @@
                                       data-confirm-icon="question"
                                       data-confirm-btn="Oui, restaurer">
                                     @csrf @method('PATCH')
-                                    <button type="submit" class="btn-secondary text-xs py-1 px-3">Restaurer</button>
+                                    <button type="submit" title="Restaurer"
+                                        class="inline-flex items-center justify-center h-9 px-3 rounded-lg text-sm font-medium text-green-700 bg-green-50 hover:bg-green-100 active:scale-95 transition">
+                                        Restaurer
+                                    </button>
                                 </form>
                             @else
-                                <a href="{{ route('citernes.edit', $citerne) }}" class="btn-secondary text-xs py-1 px-3"
+                                <a href="{{ route('citernes.edit', $citerne) }}" title="Modifier"
                                    data-confirm="Modifier la citerne « {{ $citerne->nom }} » ?"
                                    data-confirm-href="true"
                                    data-confirm-title="Modifier la citerne"
                                    data-confirm-icon="question"
-                                   data-confirm-btn="Oui, modifier">Modifier</a>
+                                   data-confirm-btn="Oui, modifier"
+                                   class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 active:scale-90 transition">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
+                                    </svg>
+                                </a>
                                 <form method="POST" action="{{ route('citernes.destroy', $citerne) }}"
                                       data-confirm="Supprimer ou désactiver cette citerne ?"
                                       data-confirm-title="Citerne : {{ $citerne->nom }}"
                                       data-confirm-btn="Confirmer"
                                       data-confirm-color="#dc2626">
                                     @csrf @method('DELETE')
-                                    <button type="submit" class="btn-danger text-xs py-1 px-3">Supprimer</button>
+                                    <button type="submit" title="Supprimer"
+                                        class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 active:scale-90 transition">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/>
+                                        </svg>
+                                    </button>
                                 </form>
                             @endif
                         </div>

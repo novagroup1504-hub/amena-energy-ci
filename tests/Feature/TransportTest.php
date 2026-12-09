@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\Citerne;
 use App\Models\Station;
 use App\Models\Transport;
 use App\Models\User;
@@ -45,6 +46,11 @@ class TransportTest extends TestCase
         return Station::create(['name' => $name, 'active' => true]);
     }
 
+    private function citerne(): Citerne
+    {
+        return Citerne::create(['nom' => 'Citerne Test', 'statut' => 'active']);
+    }
+
     public function test_gestionnaire_peut_creer_transport(): void
     {
         $station = $this->station();
@@ -52,6 +58,7 @@ class TransportTest extends TestCase
         $this->actingAs($this->gestionnaire())
             ->post(route('transports.store'), [
                 'date'        => date('Y-m-d'),
+                'citerne_id'  => $this->citerne()->id,
                 'allocations' => [
                     [
                         'station_id'    => $station->id,
@@ -79,6 +86,7 @@ class TransportTest extends TestCase
         $this->actingAs($this->gestionnaire())
             ->post(route('transports.store'), [
                 'date'        => date('Y-m-d'),
+                'citerne_id'  => $this->citerne()->id,
                 'allocations' => [
                     ['station_id' => $s1->id, 'volume' => 10, 'rate_snapshot' => 25000],
                     ['station_id' => $s2->id, 'volume' => 5,  'rate_snapshot' => 30000],
@@ -96,6 +104,7 @@ class TransportTest extends TestCase
         $this->actingAs($this->comptable())
             ->post(route('transports.store'), [
                 'date'        => date('Y-m-d'),
+                'citerne_id'  => $this->citerne()->id,
                 'allocations' => [
                     ['station_id' => $station->id, 'volume' => 1, 'rate_snapshot' => 1000],
                 ],
@@ -110,6 +119,7 @@ class TransportTest extends TestCase
         $this->actingAs($this->gestionnaire())
             ->post(route('transports.store'), [
                 'date'        => date('Y-m-d'),
+                'citerne_id'  => $this->citerne()->id,
                 'allocations' => [
                     ['station_id' => $station->id, 'volume' => 5, 'rate_snapshot' => 20000],
                 ],
@@ -125,6 +135,7 @@ class TransportTest extends TestCase
 
         $this->actingAs($admin)->post(route('transports.store'), [
             'date'        => date('Y-m-d'),
+            'citerne_id'  => $this->citerne()->id,
             'allocations' => [
                 ['station_id' => $station->id, 'volume' => 5, 'rate_snapshot' => 20000],
             ],
@@ -161,6 +172,7 @@ class TransportTest extends TestCase
         $this->actingAs($this->gestionnaire())
             ->post(route('transports.store'), [
                 'date'        => date('Y-m-d'),
+                'citerne_id'  => $this->citerne()->id,
                 'allocations' => [
                     ['station_id' => 9999, 'volume' => 5, 'rate_snapshot' => 20000],
                 ],

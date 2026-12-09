@@ -8,20 +8,45 @@
         <p class="mt-1 text-sm text-muted">Synthèse et exports des données financières.</p>
     </div>
 
-    {{-- Filtre période --}}
-    <form method="GET" action="{{ route('reports.index') }}" class="mb-6 flex flex-wrap gap-3 items-end">
+    {{-- Filtre période + citerne --}}
+    <form method="GET" action="{{ route('reports.index') }}" class="mb-6 grid grid-cols-2 sm:flex sm:flex-wrap gap-3 sm:items-end">
         <div>
             <label class="block text-xs font-medium text-muted mb-1">Du</label>
             <input type="date" name="from" value="{{ $from }}"
-                class="rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-sm">
+                class="w-full rounded-lg border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-base py-2.5">
         </div>
         <div>
             <label class="block text-xs font-medium text-muted mb-1">Au</label>
             <input type="date" name="to" value="{{ $to }}"
-                class="rounded-md border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-sm">
+                class="w-full rounded-lg border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-base py-2.5">
         </div>
-        <x-btn type="submit" variant="secondary" size="sm" icon="filter">Filtrer</x-btn>
+        @isset($citernes)
+        <div class="col-span-2 sm:col-auto">
+            <label class="block text-xs font-medium text-muted mb-1">Citerne</label>
+            <select name="citerne_id"
+                class="w-full rounded-lg border-gray-300 shadow-sm focus:border-accent focus:ring-accent text-base py-2.5">
+                <option value="">Toutes les citernes</option>
+                @foreach($citernes as $c)
+                    <option value="{{ $c->id }}" {{ (string)$citerneId === (string)$c->id ? 'selected' : '' }}>
+                        {{ $c->nom }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        @endisset
+        <div class="col-span-2 sm:col-auto">
+            <x-btn type="submit" variant="secondary" icon="filter" class="w-full sm:w-auto justify-center">Filtrer</x-btn>
+        </div>
     </form>
+
+    @isset($citerne)
+        @if($citerne)
+        <div class="mb-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-blue-50 text-blue-700 text-sm font-medium">
+            <x-icon name="truck" class="h-4 w-4" />
+            Rapport filtré : {{ $citerne->nom }}
+        </div>
+        @endif
+    @endisset
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
 
@@ -60,7 +85,7 @@
             <div class="space-y-3">
                 <p class="text-sm text-muted">Téléchargez les données pour la période sélectionnée.</p>
 
-                <a href="{{ route('reports.export-pdf', ['from' => $from, 'to' => $to]) }}"
+                <a href="{{ route('reports.export-pdf', ['from' => $from, 'to' => $to, 'citerne_id' => $citerneId ?? null]) }}"
                     class="flex items-center gap-3 p-3 rounded-lg border border-gray-200 hover:bg-gray-50 transition-colors">
                     <div class="p-2 bg-red-50 rounded-lg">
                         <x-icon name="file-text" class="h-5 w-5 text-red-500" />

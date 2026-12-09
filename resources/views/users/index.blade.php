@@ -54,15 +54,15 @@
                             </td>
                             <td class="px-4 py-3 text-sm text-gray-500">{{ $user->created_at->format('d/m/Y') }}</td>
                             <td class="px-4 py-3 text-right">
-                                <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('users.edit', $user) }}"
-                                       class="text-sm text-blue-600 hover:text-blue-800 font-medium"
+                                <div class="flex items-center justify-end gap-1.5">
+                                    <a href="{{ route('users.edit', $user) }}" title="Modifier"
                                        data-confirm="Modifier l'utilisateur « {{ $user->name }} » ?"
                                        data-confirm-href="true"
                                        data-confirm-title="Modifier l'utilisateur"
                                        data-confirm-icon="question"
-                                       data-confirm-btn="Oui, modifier">
-                                        Modifier
+                                       data-confirm-btn="Oui, modifier"
+                                       class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 active:scale-90 transition">
+                                        <x-icon name="edit" class="h-4 w-4" />
                                     </a>
                                     @if ($user->id !== auth()->id())
                                         <form method="POST" action="{{ route('users.destroy', $user) }}"
@@ -73,8 +73,9 @@
                                               data-confirm-icon="warning">
                                             @csrf
                                             @method('DELETE')
-                                            <button type="submit" class="text-sm text-red-600 hover:text-red-800 font-medium">
-                                                Supprimer
+                                            <button type="submit" title="Supprimer"
+                                                class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 active:scale-90 transition">
+                                                <x-icon name="trash" class="h-4 w-4" />
                                             </button>
                                         </form>
                                     @endif

@@ -54,6 +54,7 @@
                                     @endif
                                 </td>
                                 <td class="px-5 py-3 text-right">
+                                    <div class="inline-flex items-center justify-end gap-1.5">
                                     @if ($station->trashed())
                                         <form method="POST" action="{{ route('stations.restore', $station->id) }}" class="inline"
                                             data-confirm="Restaurer la station « {{ $station->name }} » ?"
@@ -61,26 +62,34 @@
                                             data-confirm-icon="question"
                                             data-confirm-btn="Oui, restaurer">
                                             @csrf @method('PATCH')
-                                            <x-btn variant="ghost" size="xs" type="submit">Restaurer</x-btn>
+                                            <button type="submit" title="Restaurer"
+                                                class="inline-flex items-center justify-center h-9 px-3 rounded-lg text-sm font-medium text-green-700 bg-green-50 hover:bg-green-100 active:scale-95 transition">
+                                                Restaurer
+                                            </button>
                                         </form>
                                     @else
-                                        <x-btn href="{{ route('stations.edit', $station) }}" variant="ghost" size="xs" icon="edit"
+                                        <a href="{{ route('stations.edit', $station) }}" title="Modifier"
                                             data-confirm="Modifier la station « {{ $station->name }} » ?"
                                             data-confirm-href="true"
                                             data-confirm-title="Modifier la station"
                                             data-confirm-icon="question"
-                                            data-confirm-btn="Oui, modifier">
-                                            Modifier
-                                        </x-btn>
+                                            data-confirm-btn="Oui, modifier"
+                                            class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-blue-600 bg-blue-50 hover:bg-blue-100 active:scale-90 transition">
+                                            <x-icon name="edit" class="h-4 w-4" />
+                                        </a>
                                         <form method="POST" action="{{ route('stations.destroy', $station) }}" class="inline"
                                             data-confirm="Archiver / supprimer la station « {{ $station->name }} » ?"
                                             data-confirm-title="Archiver la station"
                                             data-confirm-btn="Oui, archiver"
                                             data-confirm-color="#dc2626">
                                             @csrf @method('DELETE')
-                                            <x-btn variant="ghost" size="xs" icon="trash" type="submit" class="text-red-600 hover:bg-red-50">Supprimer</x-btn>
+                                            <button type="submit" title="Supprimer"
+                                                class="inline-flex items-center justify-center h-9 w-9 rounded-lg text-red-600 bg-red-50 hover:bg-red-100 active:scale-90 transition">
+                                                <x-icon name="trash" class="h-4 w-4" />
+                                            </button>
                                         </form>
                                     @endif
+                                    </div>
                                 </td>
                             </tr>
                         @endforeach

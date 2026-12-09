@@ -18,7 +18,12 @@
     </style>
 </head>
 <body>
-    <h1>Rapport financier — Transport Citernes</h1>
+    <h1>Amena Energy CI — Rapport financier</h1>
+    @isset($citerne)
+        @if($citerne)
+            <p class="period" style="font-weight:bold; color:#1e3a5f;">Citerne : {{ $citerne->nom }}{{ $citerne->immatriculation ? ' ('.$citerne->immatriculation.')' : '' }}</p>
+        @endif
+    @endisset
     <p class="period">Période : {{ \Carbon\Carbon::parse($from)->format('d/m/Y') }} au {{ \Carbon\Carbon::parse($to)->format('d/m/Y') }}</p>
 
     <table>
@@ -80,6 +85,6 @@
         </table>
     @endif
 
-    <p class="footer">Généré le {{ now()->format('d/m/Y à H:i') }} — Transport Citernes</p>
+    <p class="footer">Généré le {{ now()->format('d/m/Y à H:i') }} — Amena Energy CI</p>
 </body>
 </html>
