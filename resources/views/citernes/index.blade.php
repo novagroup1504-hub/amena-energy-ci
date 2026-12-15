@@ -20,12 +20,13 @@
     </div>
 
     <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
-        <table class="w-full text-sm">
+      <div class="overflow-x-auto">
+        <table class="w-full min-w-[620px] text-sm">
             <thead>
                 <tr class="bg-gray-50 border-b border-gray-100">
                     <th class="text-left px-4 py-3 font-semibold text-gray-600">Citerne</th>
                     <th class="text-left px-4 py-3 font-semibold text-gray-600 hidden sm:table-cell">Immatriculation</th>
-                    <th class="text-right px-4 py-3 font-semibold text-gray-600 hidden sm:table-cell">Capacité</th>
+                    <th class="text-right px-4 py-3 font-semibold text-gray-600">Capacité (litres)</th>
                     <th class="text-center px-4 py-3 font-semibold text-gray-600">Transports</th>
                     <th class="text-center px-4 py-3 font-semibold text-gray-600">Statut</th>
                     @role('admin')
@@ -51,11 +52,12 @@
                     <td class="px-4 py-3 text-gray-600 hidden sm:table-cell">
                         {{ $citerne->immatriculation ?? '—' }}
                     </td>
-                    <td class="px-4 py-3 text-right text-gray-600 hidden sm:table-cell">
+                    <td class="px-4 py-3 text-right whitespace-nowrap">
                         @if($citerne->capacite_litres)
-                            {{ number_format($citerne->capacite_litres, 0, ',', ' ') }} L
+                            <span class="font-semibold text-gray-900">{{ number_format($citerne->capacite_litres, 0, ',', ' ') }}</span>
+                            <span class="text-gray-400 text-xs"> L</span>
                         @else
-                            —
+                            <span class="text-gray-400">—</span>
                         @endif
                     </td>
                     <td class="px-4 py-3 text-center">
@@ -128,6 +130,7 @@
                 @endforelse
             </tbody>
         </table>
+      </div>
     </div>
 </div>
 @endsection

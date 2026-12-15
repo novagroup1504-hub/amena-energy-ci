@@ -1,7 +1,9 @@
-// Service Worker — Transport Citernes
+// Service Worker — Amena Energy CI
 // Consultation offline uniquement. Saisie et modification nécessitent Internet.
+// Stratégie network-first : le contenu frais est toujours récupéré en ligne,
+// le cache ne sert que de secours hors connexion.
 
-const CACHE_NAME = 'tc-cache-v2';
+const CACHE_NAME = 'amena-cache-v4';
 const OFFLINE_URL = '/offline.html';
 
 // Ressources à mettre en cache pour fonctionnement offline (consultation)
@@ -46,6 +48,14 @@ self.addEventListener('fetch', (event) => {
 
     // Ne pas intercepter les requêtes vers d'autres origines
     if (!event.request.url.startsWith(self.location.origin)) {
+        return;
+    }
+
+    // Ne pas intercepter les téléchargements (PDF, CSV, exports) :
+    // laisser le navigateur gérer nativement la réponse binaire.
+    var reqUrl = new URL(event.request.url);
+    if (/\/export\/|\/download/i.test(reqUrl.pathname) ||
+        /\.(pdf|csv|xlsx)$/i.test(reqUrl.pathname)) {
         return;
     }
 

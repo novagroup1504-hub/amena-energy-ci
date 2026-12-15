@@ -59,29 +59,81 @@
         </tfoot>
     </table>
 
-    @if (!empty($transports) && $transports->isNotEmpty())
-        <h2 style="font-size:13px; color:#1e3a5f; margin-top:24px">Détail des transports</h2>
+    @if (!empty($ledger) && count($ledger))
+        <h2 style="font-size:13px; color:#1e3a5f; margin-top:24px">Tableau récapitulatif</h2>
         <table>
             <thead>
                 <tr>
                     <th>Date</th>
-                    <th>Réf.</th>
-                    <th>Stations</th>
-                    <th style="text-align:right">Total (FCFA)</th>
-                    <th>Statut</th>
+                    <th style="text-align:right">Transport</th>
+                    <th style="text-align:right">Frais route</th>
+                    <th style="text-align:right">Gasoil</th>
+                    <th style="text-align:right">Dépenses</th>
+                    <th style="text-align:right">Avoir</th>
                 </tr>
             </thead>
             <tbody>
-                @foreach ($transports as $t)
+                @foreach ($ledger as $row)
                     <tr>
-                        <td>{{ $t->date->format('d/m/Y') }}</td>
-                        <td>{{ $t->reference ?: '—' }}</td>
-                        <td>{{ $t->allocations->pluck('station.name')->filter()->join(', ') ?: '—' }}</td>
-                        <td class="amount">{{ number_format($t->total_amount, 0, ',', ' ') }}</td>
-                        <td>{{ ['draft' => 'Brouillon', 'validated' => 'Validé', 'cancelled' => 'Annulé'][$t->status] ?? $t->status }}</td>
+                        <td>{{ \Carbon\Carbon::parse($row['date'])->format('d/m/Y') }}</td>
+                        <td class="amount">{{ $row['transport'] ? number_format($row['transport'], 0, ',', ' ') : '—' }}</td>
+                        <td class="amount">{{ $row['frais'] ? number_format($row['frais'], 0, ',', ' ') : '—' }}</td>
+                        <td class="amount">{{ $row['gasoil'] ? number_format($row['gasoil'], 0, ',', ' ') : '—' }}</td>
+                        <td class="amount">{{ $row['depenses'] ? number_format($row['depenses'], 0, ',', ' ') : '—' }}</td>
+                        <td class="amount">{{ number_format($row['avoir'], 0, ',', ' ') }}</td>
                     </tr>
                 @endforeach
             </tbody>
+            <tfoot>
+                <tr class="avoir-row">
+                    <td>TOTAL</td>
+                    <td class="amount">{{ number_format($totaux['transport'], 0, ',', ' ') }}</td>
+                    <td class="amount">{{ number_format($totaux['frais'], 0, ',', ' ') }}</td>
+                    <td class="amount">{{ number_format($totaux['gasoil'], 0, ',', ' ') }}</td>
+                    <td class="amount">{{ number_format($totaux['depenses'], 0, ',', ' ') }}</td>
+                    <td class="amount">{{ number_format($totaux['avoir'], 0, ',', ' ') }}</td>
+                </tr>
+            </tfoot>
+        </table>
+    @endif
+
+    @if (!empty($stations) && count($stations))
+        <div style="page-break-before: always;"></div>
+        <h1 style="font-size:16px; color:#1e3a5f; margin-bottom:4px;">Amena Energy CI — Répartition par station</h1>
+        <p class="period">
+            @isset($citerne)@if($citerne){{ $citerne->nom }} — @endif @endisset
+            Période : {{ \Carbon\Carbon::parse($from)->format('d/m/Y') }} au {{ \Carbon\Carbon::parse($to)->format('d/m/Y') }}
+        </p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Station</th>
+                    <th style="text-align:center">Livraisons</th>
+                    <th style="text-align:right">Litres reçus</th>
+                    <th style="text-align:right">Montant (FCFA)</th>
+                    <th style="text-align:right">Part</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach ($stations as $s)
+                    <tr>
+                        <td>{{ $s['name'] }}</td>
+                        <td style="text-align:center">{{ $s['livraisons'] }}</td>
+                        <td class="amount">{{ number_format($s['litres'], 0, ',', ' ') }} L</td>
+                        <td class="amount">{{ number_format($s['montant'], 0, ',', ' ') }}</td>
+                        <td class="amount">{{ $stationsTotaux['litres'] > 0 ? round($s['litres'] / $stationsTotaux['litres'] * 100) : 0 }}%</td>
+                    </tr>
+                @endforeach
+            </tbody>
+            <tfoot>
+                <tr class="avoir-row">
+                    <td>TOTAL</td>
+                    <td style="text-align:center">{{ $stationsTotaux['livraisons'] }}</td>
+                    <td class="amount">{{ number_format($stationsTotaux['litres'], 0, ',', ' ') }} L</td>
+                    <td class="amount">{{ number_format($stationsTotaux['montant'], 0, ',', ' ') }}</td>
+                    <td class="amount">100%</td>
+                </tr>
+            </tfoot>
         </table>
     @endif
 

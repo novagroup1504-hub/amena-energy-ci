@@ -112,7 +112,7 @@ class TransportTest extends TestCase
             ->assertStatus(403);
     }
 
-    public function test_transport_enregistre_en_draft(): void
+    public function test_transport_enregistre_directement_valide(): void
     {
         $station = $this->station();
 
@@ -125,7 +125,8 @@ class TransportTest extends TestCase
                 ],
             ]);
 
-        $this->assertDatabaseHas('transports', ['status' => 'draft']);
+        // Enregistré directement en « validé », sans étape de validation
+        $this->assertDatabaseHas('transports', ['status' => 'validated']);
     }
 
     public function test_admin_peut_valider_transport(): void

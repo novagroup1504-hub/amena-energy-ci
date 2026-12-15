@@ -12,7 +12,24 @@ use App\Http\Controllers\StationController;
 use App\Http\Controllers\TransportController;
 use App\Http\Controllers\SettingsController;
 use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+
+// Ping public : garde la base Supabase active (anti-pause) et réveille la machine.
+// Appelé par une tâche planifiée (GitHub Actions). Exécute une vraie requête.
+Route::get('/ping', function () {
+    try {
+        $count = DB::table('users')->count();
+        return response()->json([
+            'status' => 'ok',
+            'db'     => 'up',
+            'users'  => $count,
+            'time'   => now()->toIso8601String(),
+        ]);
+    } catch (\Throwable $e) {
+        return response()->json(['status' => 'error', 'db' => 'down'], 503);
+    }
+})->name('ping');
 
 // Auth
 Route::get('/login', [LoginController::class, 'showLoginForm'])->name('login');

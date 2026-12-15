@@ -162,6 +162,38 @@
         /* Page transition */
         main { animation: fadeInUp .3s ease both; }
 
+        /* Impression / Enregistrer en PDF (iOS inclus) */
+        @media print {
+            @page { size: A4 portrait; margin: 12mm; }
+            /* Forcer l'impression des couleurs de fond (en-têtes bleus + texte blanc) */
+            html, body, * {
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+                color-adjust: exact !important;
+            }
+            /* En-têtes de tableau : fond bleu foncé + libellés blancs */
+            main thead th {
+                background: #1e3a5f !important;
+                color: #ffffff !important;
+            }
+            aside, header, #nprogress, .no-print { display: none !important; }
+            main { padding: 0 !important; margin: 0 !important; animation: none !important; }
+            body { background: #fff !important; font-size: 11px; }
+            .card-hover, .shadow-sm, [class*="shadow"] { box-shadow: none !important; }
+            .print-only { display: block !important; }
+            /* Tableaux compacts pour tenir sur une page */
+            main table th, main table td { padding: 3px 7px !important; font-size: 10.5px !important; }
+            main .overflow-x-auto { margin: 0 !important; overflow: visible !important; }
+            main .rounded-xl, main .rounded-lg { border-radius: 0 !important; }
+            /* La répartition par station démarre toujours sur une nouvelle page */
+            .station-break { page-break-before: always; }
+            table { page-break-inside: auto; }
+            tr { page-break-inside: avoid; }
+            thead { display: table-header-group; }
+            tfoot { display: table-row-group; }
+        }
+        .print-only { display: none; }
+
         /* Logo */
         .sidebar-logo-img {
             height: 36px; width: auto;
@@ -429,10 +461,23 @@
         // Arrête quand la page est chargée
         window.addEventListener('pageshow', function() { NProgress.done(); });
 
-        // Service Worker
+        // Service Worker — avec détection de mise à jour (app écran d'accueil incluse)
         if ('serviceWorker' in navigator) {
             navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                .then(function(reg) {
+                    // Vérifie s'il existe une nouvelle version à chaque ouverture
+                    reg.update();
+                })
                 .catch(function(err) { console.warn('SW error:', err); });
+
+            // Le SW utilise skipWaiting() : dès qu'une nouvelle version prend le
+            // contrôle, on recharge une seule fois pour afficher la mise à jour.
+            var swRefreshing = false;
+            navigator.serviceWorker.addEventListener('controllerchange', function() {
+                if (swRefreshing) return;
+                swRefreshing = true;
+                window.location.reload();
+            });
         }
     </script>
 </body>

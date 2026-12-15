@@ -49,8 +49,10 @@ class TransportController extends Controller
                 'reference'    => $data['reference'] ?? null,
                 'notes'        => $data['notes'] ?? null,
                 'total_amount' => $totalAmount,
-                'status'       => 'draft',
+                'status'       => 'validated',
                 'created_by'   => $request->user()->id,
+                'validated_by' => $request->user()->id,
+                'validated_at' => now(),
             ]);
 
             foreach ($data['allocations'] as $alloc) {
